@@ -1,0 +1,92 @@
+# ============================================================
+# Athena — e-Office Platform
+# Docker Compose orchestration for local development
+# ============================================================
+#
+# Services:
+#   db        — PostgreSQL 16 database
+#   backend   — Spring Boot API  (port 8080)
+#   frontend  — Vite dev server  (port 5173)
+#
+# Usage:
+#   docker compose up -d         # Start all services
+#   docker compose up db -d      # Start only DB (for local Spring Boot dev)
+#   docker compose logs -f       # Tail all logs
+#   docker compose down -v       # Remove containers and volumes
+# ============================================================
+
+services:
+
+  # ── PostgreSQL ────────────────────────────────────────────
+  db:
+    image: postgres:16-alpine
+    container_name: athena-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB:       ${DB_NAME:-athena_dev}
+      POSTGRES_USER:     ${DB_USERNAME:-athena}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-athena_dev_password}
+    ports:
+      - "5433:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./backend/src/main/resources/db/init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USERNAME:-athena} -d ${DB_NAME:-athena_dev}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+    networks:
+      - athena-net
+
+  # ── Spring Boot API ───────────────────────────────────────
+  backend:
+    build:
+      context:    ./backend
+      dockerfile: Dockerfile
+    container_name: athena-backend
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      SPRING_PROFILES_ACTIVE: dev
+      DB_HOST:                db
+      DB_PORT:                5432
+      DB_NAME:                ${DB_NAME:-athena_dev}
+      DB_USERNAME:            ${DB_USERNAME:-athena}
+      DB_PASSWORD:            ${DB_PASSWORD:-athena_dev_password}
+      APP_BASE_URL:           ${APP_BASE_URL:-http://localhost:8080}
+      CORS_ALLOWED_ORIGINS:   ${CORS_ALLOWED_ORIGINS:-http://localhost:5173}
+    ports:
+      - "8080:8080"
+    networks:
+      - athena-net
+
+  # ── Vite Frontend ─────────────────────────────────────────
+  frontend:
+    build:
+      context:    ./frontend
+      dockerfile: Dockerfile
+    container_name: athena-frontend
+    restart: unless-stopped
+    depends_on:
+      - backend
+    environment:
+      VITE_API_BASE_URL: http://localhost:8080/api
+    ports:
+      - "5173:5173"
+    networks:
+      - athena-net
+
+# ── Volumes ───────────────────────────────────────────────
+volumes:
+  postgres_data:
+    name: athena_postgres_data
+
+# ── Networks ──────────────────────────────────────────────
+networks:
+  athena-net:
+    name: athena_network
+    driver: bridge
