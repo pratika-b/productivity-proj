@@ -24,4 +24,7 @@ public interface UserRepository extends JpaRepository<User, Long> {
     java.util.List<User> findByTeamId(Long teamId);
 
     java.util.List<User> findByRole(Role role);
+
+    @org.springframework.data.jpa.repository.Query("select u.id from User u where u.active = true order by u.id")
+    java.util.List<Long> findActiveIds();
 }
