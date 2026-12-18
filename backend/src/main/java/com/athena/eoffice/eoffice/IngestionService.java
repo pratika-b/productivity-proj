@@ -33,6 +33,7 @@ public class IngestionService {
 
     public static final int MAX_BATCH = 5000;
 
+    private final RuleSetService ruleSets;
     private final EventRepo events;
     private final WorkItemRepo workItems;
     private final RuleRepo rules;
@@ -47,7 +48,14 @@ public class IngestionService {
     public record IngestResult(int received, int accepted, int duplicates, int rejected,
                                int fullyLinked, int partiallyLinked, int unlinked, List<String> errors) { }
 
+    /** Result plus, per work item touched by newly accepted events, the earliest event time (valid time). */
+    public record Outcome(IngestResult result, Map<Long, Instant> touchedWorkItems) { }
+
     public IngestResult ingest(List<EOfficeEventDto> batch, Long actorId, String source) {
+        return ingestDetailed(batch, actorId, source).result();
+    }
+
+    public Outcome ingestDetailed(List<EOfficeEventDto> batch, Long actorId, String source) {
         if (batch == null) throw new BusinessException("events are required");
         if (batch.size() > MAX_BATCH) throw new BusinessException("Batch too large (max " + MAX_BATCH + ")");
         try {
@@ -58,7 +66,7 @@ public class IngestionService {
         }
     }
 
-    private IngestResult doIngest(List<EOfficeEventDto> batch, Long actorId, String source) {
+    private Outcome doIngest(List<EOfficeEventDto> batch, Long actorId, String source) {
         List<String> errors = new ArrayList<>();
         int rejected = 0, duplicates = 0;
 
@@ -94,7 +102,7 @@ public class IngestionService {
                 : users.findByEmployeeIdIn(codes).stream().collect(Collectors.toMap(User::getEmployeeId, Function.identity(), (a, b) -> a));
         Map<String, WorkItem> items = files.isEmpty() ? new HashMap<>()
                 : workItems.findByFileNumberIn(files).stream().collect(Collectors.toMap(WorkItem::getFileNumber, Function.identity()));
-        List<LinkRule> activeRules = rules.findByActiveTrueOrderByPriorityAscIdAsc();
+        List<LinkRule> activeRules = ruleSets.current().rules();
         Map<Long, LinkRule> rulesById = activeRules.stream().collect(Collectors.toMap(LinkRule::getId, Function.identity()));
 
         // 4. link + apply
@@ -102,7 +110,7 @@ public class IngestionService {
         List<EOfficeEvent> toSave = new ArrayList<>(fresh.size());
         List<Object[]> disposals = new ArrayList<>(); // [event, workItem]
         int full = 0, partial = 0, unlinked = 0;
-        Instant now = Instant.now();
+        Instant now = Instant.now().truncatedTo(ChronoUnit.MILLIS);
 
         for (EOfficeEventDto d : fresh) {
             User emp = byCode.get(d.employeeCode());
@@ -125,6 +133,8 @@ public class IngestionService {
 
             EOfficeEvent ev = EOfficeEvent.builder().externalId(d.eventId()).type(d.type()).fileNumber(d.fileNumber())
                     .employeeCode(d.employeeCode()).occurredAt(d.occurredAt()).ingestedAt(now)
+                    .targetEmployeeCode(d.targetEmployeeCode()).subject(d.subject()).category(d.category())
+                    .targetEmployeeId(d.targetEmployeeCode() == null || byCode.get(d.targetEmployeeCode()) == null ? null : byCode.get(d.targetEmployeeCode()).getId())
                     .employeeId(emp == null ? null : emp.getId()).keyResultId(wi.getKeyResultId()).ruleId(wi.getRuleId()).build();
             ev.setLinkStatus(emp == null ? LinkStatus.UNLINKED : wi.getKeyResultId() == null ? LinkStatus.PARTIAL : LinkStatus.FULL);
             switch (ev.getLinkStatus()) { case FULL -> full++; case PARTIAL -> partial++; default -> unlinked++; }
@@ -155,7 +165,9 @@ public class IngestionService {
         IngestResult res = new IngestResult(batch.size(), fresh.size(), duplicates, rejected, full, partial, unlinked, errors);
         audit.append(actorId, "INGEST", "EOFFICE_BATCH", null, Map.of("source", source, "received", res.received(),
                 "accepted", res.accepted(), "duplicates", res.duplicates(), "rejected", res.rejected()));
-        return res;
+        Map<Long, Instant> touched = new HashMap<>();
+        for (EOfficeEvent e : toSave) touched.merge(e.getWorkItemId(), e.getOccurredAt(), (a, b) -> a.isBefore(b) ? a : b);
+        return new Outcome(res, touched);
     }
 
     private void applyToWorkItem(WorkItem wi, EOfficeEventDto d, User emp, Map<String, User> byCode, Map<Long, LinkRule> rulesById) {

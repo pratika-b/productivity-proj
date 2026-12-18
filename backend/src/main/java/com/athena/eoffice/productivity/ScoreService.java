@@ -5,8 +5,10 @@ import com.athena.eoffice.alert.AlertRepository;
 import com.athena.eoffice.alert.AlertService;
 import com.athena.eoffice.audit.AuditService;
 import com.athena.eoffice.common.exception.BusinessException;
-import com.athena.eoffice.eoffice.WorkItem;
-import com.athena.eoffice.eoffice.WorkItemRepo;
+import com.athena.eoffice.eoffice.EOfficeEvent;
+import com.athena.eoffice.eoffice.EventRepo;
+import com.athena.eoffice.eoffice.RuleSetService;
+import com.athena.eoffice.eoffice.replay.MovementReplay.Ev;
 import com.athena.eoffice.goal.*;
 import com.athena.eoffice.user.UserRepository;
 import lombok.RequiredArgsConstructor;
@@ -39,7 +41,8 @@ public class ScoreService {
     private final ScoreSourceRepository sources;
     private final GoalRepository goals;
     private final TaskRepository tasks;
-    private final WorkItemRepo workItems;
+    private final EventRepo events;
+    private final RuleSetService ruleSets;
     private final UserRepository users;
     private final AlertService alertService;
     private final AlertRepository alertRepo;
@@ -48,6 +51,7 @@ public class ScoreService {
 
     @Value("${app.productivity.workload-capacity:15}") private int capacity;
     @Value("${app.productivity.max-forwards-for-quality:3}") private int maxForwards;
+    @Value("${app.productivity.default-sla-days:5}") private int defaultSlaDays;
 
     public record ComputeResult(int scoresComputed, int alertsRaised, Long weightSetId, long millis) { }
 
@@ -77,37 +81,79 @@ public class ScoreService {
 
     // ── compute ───────────────────────────────────────────────────────
 
+    public ScoreCalculator.Params params() { return new ScoreCalculator.Params(capacity, maxForwards, defaultSlaDays); }
+
+    public static ScoreCalculator.Weights toWeights(ScoreWeightSet w) {
+        return new ScoreCalculator.Weights(w.getId(), w.getGoalAchievement(), w.getTimeliness(), w.getQuality(), w.getWorkload());
+    }
+
+    public static Ev toEv(EOfficeEvent e) {
+        return new Ev(e.getId(), e.getWorkItemId(), e.getType(), e.getEmployeeId(), e.getTargetEmployeeId(), e.getOccurredAt(), e.getSubject(), e.getCategory());
+    }
+
     public ComputeResult compute(Instant from, Instant to, String cycle, Collection<Long> userIds, Long actorId) {
         if (from == null || to == null || !to.isAfter(from)) throw new BusinessException("'to' must be after 'from'");
         long t0 = System.nanoTime();
         ScoreWeightSet w = activeWeights();
+        RuleSetService.RuleSet rs = ruleSets.current();
+        Instant cutoff = Instant.now().truncatedTo(java.time.temporal.ChronoUnit.MILLIS);
         List<Long> ids = userIds == null || userIds.isEmpty() ? users.findActiveIds() : new ArrayList<>(userIds);
         String label = cycle != null && !cycle.isBlank() ? (cycle.length() > 80 ? cycle.substring(0, 80) : cycle) : from.toString().substring(0, 10) + ".." + to.toString().substring(0, 10);
         int computed = 0, raised = 0;
         for (int i = 0; i < ids.size(); i += CHUNK) {
             List<Long> chunk = ids.subList(i, Math.min(ids.size(), i + CHUNK));
-            int[] r = tx.execute(s -> computeChunk(chunk, from, to, label, w));
+            int[] r = tx.execute(s -> computeChunk(chunk, from, to, label, w, rs, cutoff));
             computed += r[0];
             raised += r[1];
         }
         int c = computed, a = raised;
         tx.executeWithoutResult(s -> audit.append(actorId, "COMPUTE", "PRODUCTIVITY_SCORES", null,
-                Map.of("from", from.toString(), "to", to.toString(), "cycle", label, "scores", c, "alerts", a, "weightSetId", w.getId())));
+                Map.of("from", from.toString(), "to", to.toString(), "cycle", label, "scores", c, "alerts", a, "weightSetId", w.getId(),
+                        "ruleSetVersion", rs.version(), "ingestCutoff", cutoff.toString())));
         return new ComputeResult(computed, raised, w.getId(), (System.nanoTime() - t0) / 1_000_000);
     }
 
-    private int[] computeChunk(List<Long> ids, Instant from, Instant to, String label, ScoreWeightSet w) {
+    /** Loads the calculator inputs of many users at once (batched queries). */
+    public Map<Long, ScoreCalculator.Inputs> loadInputs(List<Long> ids, Instant from, Instant to, ScoreWeightSet w,
+                                                       RuleSetService.RuleSet rs, Instant cutoff) {
         LocalDate fromDate = from.atZone(ZoneOffset.UTC).toLocalDate();
         LocalDate toDate = to.atZone(ZoneOffset.UTC).toLocalDate();
-
         Map<Long, List<Goal>> goalsBy = goals.findActiveIndividualGoals(ids, fromDate, toDate).stream()
                 .collect(Collectors.groupingBy(Goal::getOwnerId));
-        Map<Long, List<WorkItem>> disposedBy = workItems.findDisposedBetween(ids, from, to).stream()
-                .collect(Collectors.groupingBy(WorkItem::getDisposedById));
-        Map<Long, List<WorkItem>> heldBy = workItems.findHeldAt(ids, to).stream()
-                .collect(Collectors.groupingBy(WorkItem::getAssigneeId));
         Map<Long, List<Task>> tasksBy = tasks.findByAssigneeIdIn(ids).stream()
                 .collect(Collectors.groupingBy(Task::getAssigneeId));
+
+        List<Long> files = events.findTouchedWorkItems(ids, cutoff);
+        Set<Long> idSet = new HashSet<>(ids);
+        Map<Long, List<Ev>> evByUser = new HashMap<>();
+        for (int i = 0; i < files.size(); i += 5000) {
+            List<EOfficeEvent> evs = events.findForScoring(files.subList(i, Math.min(files.size(), i + 5000)), cutoff, to);
+            Map<Long, List<EOfficeEvent>> byFile = evs.stream().collect(Collectors.groupingBy(EOfficeEvent::getWorkItemId));
+            for (List<EOfficeEvent> fe : byFile.values()) {
+                Set<Long> actors = new HashSet<>();
+                for (EOfficeEvent e : fe) {
+                    if (e.getEmployeeId() != null && idSet.contains(e.getEmployeeId())) actors.add(e.getEmployeeId());
+                    if (e.getTargetEmployeeId() != null && idSet.contains(e.getTargetEmployeeId())) actors.add(e.getTargetEmployeeId());
+                }
+                List<Ev> conv = fe.stream().map(ScoreService::toEv).toList();
+                for (Long u : actors) evByUser.computeIfAbsent(u, k -> new ArrayList<>()).addAll(conv);
+            }
+        }
+        ScoreCalculator.Weights cw = toWeights(w);
+        Map<Long, ScoreCalculator.Inputs> out = new LinkedHashMap<>();
+        for (Long uid : ids) {
+            List<ScoreCalculator.GoalIn> g = goalsBy.getOrDefault(uid, List.of()).stream().map(x -> new ScoreCalculator.GoalIn(x.getId(), x.getProgress())).toList();
+            List<ScoreCalculator.TaskIn> t = tasksBy.getOrDefault(uid, List.of()).stream()
+                    .map(x -> new ScoreCalculator.TaskIn(x.getId(), x.getStatus(), x.getDueDate(), x.getCompletedAt() == null ? null : x.getCompletedAt().truncatedTo(java.time.temporal.ChronoUnit.MILLIS))).toList();
+            out.put(uid, new ScoreCalculator.Inputs(uid, from, to, params(), cw, rs.version(), rs.hash(), rs.rules(), g, t,
+                    evByUser.getOrDefault(uid, List.of())));
+        }
+        return out;
+    }
+
+    private int[] computeChunk(List<Long> ids, Instant from, Instant to, String label, ScoreWeightSet w,
+                               RuleSetService.RuleSet rs, Instant cutoff) {
+        Map<Long, ScoreCalculator.Inputs> inputs = loadInputs(ids, from, to, w, rs, cutoff);
 
         Map<Long, ProductivityScore> existing = scores.findByUserIdInAndPeriodStartAndPeriodEnd(ids, from, to).stream()
                 .collect(Collectors.toMap(ProductivityScore::getUserId, x -> x));
@@ -122,75 +168,24 @@ public class ScoreService {
         Map<Long, List<ScoreSource>> srcByUser = new HashMap<>();
 
         for (Long uid : ids) {
-            List<ScoreSource> src = new ArrayList<>();
-            Double goalC = null, timeC = null, qualC = null;
-
-            List<Goal> gl = goalsBy.getOrDefault(uid, List.of());
-            if (!gl.isEmpty()) {
-                goalC = gl.stream().mapToDouble(Goal::getProgress).average().orElse(0);
-                for (Goal g : gl) src.add(src(Component.GOAL_ACHIEVEMENT, ScoreSource.GOAL, g.getId(), "progress " + fmt(g.getProgress())));
-            }
-
-            List<WorkItem> disposed = disposedBy.getOrDefault(uid, List.of());
-            List<WorkItem> held = heldBy.getOrDefault(uid, List.of());
-            List<Task> myTasks = tasksBy.getOrDefault(uid, List.of());
-
-            int total = 0, onTime = 0;
-            for (WorkItem wi : disposed) {
-                if (wi.getDueAt() == null) continue;
-                total++;
-                boolean ok = !wi.getDisposedAt().isAfter(wi.getDueAt());
-                if (ok) onTime++;
-                src.add(evtSrc(Component.TIMELINESS, wi, (ok ? "disposed on time" : "disposed late") + ": disposed " + wi.getDisposedAt() + ", due " + wi.getDueAt()));
-            }
-            for (WorkItem wi : held) {
-                if (wi.getDueAt() != null && wi.getDueAt().isBefore(to)) {
-                    total++;
-                    src.add(src(Component.TIMELINESS, ScoreSource.WORK_ITEM, wi.getId(), "open and past due " + wi.getDueAt()));
-                }
-            }
-            for (Task t : myTasks) {
-                if (t.getDueDate() == null || t.getDueDate().isBefore(fromDate) || !t.getDueDate().isBefore(toDate)) continue;
-                total++;
-                boolean ok = t.getStatus() == TaskStatus.DONE && t.getCompletedAt() != null
-                        && !t.getCompletedAt().isAfter(t.getDueDate().plusDays(1).atStartOfDay().toInstant(ZoneOffset.UTC));
-                if (ok) onTime++;
-                src.add(src(Component.TIMELINESS, ScoreSource.TASK, t.getId(), (ok ? "task done on time" : "task late or not done") + ", due " + t.getDueDate()));
-            }
-            if (total > 0) timeC = 100.0 * onTime / total;
-
-            if (!disposed.isEmpty()) {
-                int pass = 0;
-                for (WorkItem wi : disposed) {
-                    boolean ok = wi.getNotedCount() >= 1 && wi.getForwardCount() <= maxForwards;
-                    if (ok) pass++;
-                    src.add(evtSrc(Component.QUALITY, wi, (ok ? "pass" : "fail") + ": noted " + wi.getNotedCount() + "x, forwarded " + wi.getForwardCount() + "x"));
-                }
-                qualC = 100.0 * pass / disposed.size();
-            }
-
-            long openTasks = myTasks.stream().filter(t -> t.getStatus() != TaskStatus.DONE).count();
-            long load = held.size() + openTasks;
-            double workC = load <= capacity ? 100.0 : 100.0 * capacity / load;
-            for (WorkItem wi : held) src.add(src(Component.WORKLOAD, ScoreSource.WORK_ITEM, wi.getId(), "open item held at period end"));
-            for (Task t : myTasks) if (t.getStatus() != TaskStatus.DONE) src.add(src(Component.WORKLOAD, ScoreSource.TASK, t.getId(), "open task"));
-
-            // effective weights: renormalise over components that have data
-            double wg = goalC == null ? 0 : w.getGoalAchievement();
-            double wt = timeC == null ? 0 : w.getTimeliness();
-            double wq = qualC == null ? 0 : w.getQuality();
-            double ww = w.getWorkload();
-            double sum = wg + wt + wq + ww;
-            if (sum <= 0) { wg = goalC == null ? 0 : 1; wt = timeC == null ? 0 : 1; wq = qualC == null ? 0 : 1; ww = 1; sum = wg + wt + wq + ww; }
-            wg /= sum; wt /= sum; wq /= sum; ww /= sum;
-            double overall = wg * nz(goalC) + wt * nz(timeC) + wq * nz(qualC) + ww * workC;
+            ScoreCalculator.Inputs in = inputs.get(uid);
+            ScoreCalculator.Result r = ScoreCalculator.calculate(in);
+            List<ScoreProvenance.Leaf> leaves = ScoreProvenance.leaves(in.events());
+            String evHash = ScoreProvenance.eventsHash(leaves);
+            String mutable = ScoreProvenance.mutableJson(in);
 
             ProductivityScore s = existing.get(uid);
             if (s == null) s = ProductivityScore.builder().userId(uid).periodStart(from).periodEnd(to).build();
-            s.setCycle(label); s.setGoalAchievement(goalC); s.setTimeliness(timeC); s.setQuality(qualC); s.setWorkload(workC);
-            s.setOverall(overall); s.setWGoal(wg); s.setWTimeliness(wt); s.setWQuality(wq); s.setWWorkload(ww);
+            s.setCycle(label); s.setGoalAchievement(r.goal()); s.setTimeliness(r.timeliness()); s.setQuality(r.quality()); s.setWorkload(r.workload());
+            s.setOverall(r.overall()); s.setWGoal(r.wGoal()); s.setWTimeliness(r.wTimeliness()); s.setWQuality(r.wQuality()); s.setWWorkload(r.wWorkload());
             s.setWeightSetId(w.getId()); s.setComputedAt(now);
+            s.setRuleSetVersion(rs.version()); s.setIngestCutoff(cutoff);
+            s.setEventsHash(evHash); s.setInputsHash(ScoreProvenance.inputsHash(in, mutable, evHash));
+            s.setResultHash(ScoreProvenance.resultHash(r));
+            s.setSnapshotJson(ScoreProvenance.snapshot(mutable, leaves));
             out.add(s);
+            List<ScoreSource> src = new ArrayList<>();
+            for (ScoreCalculator.Src x : r.sources()) src.add(src(x.component(), x.type(), x.id(), x.note()));
             srcByUser.put(uid, src);
         }
         scores.saveAll(out);
@@ -212,14 +207,4 @@ public class ScoreService {
     private static ScoreSource src(Component c, String type, Long id, String note) {
         return ScoreSource.builder().component(c).sourceType(type).sourceId(id).note(note.length() > 160 ? note.substring(0, 160) : note).build();
     }
-
-    /** Disposal-derived sources point at the disposal EVENT (falls back to the work item). */
-    private static ScoreSource evtSrc(Component c, WorkItem wi, String note) {
-        return wi.getDisposalEventId() != null ? src(c, ScoreSource.EVENT, wi.getDisposalEventId(), note)
-                : src(c, ScoreSource.WORK_ITEM, wi.getId(), note);
-    }
-
-    private static double nz(Double d) { return d == null ? 0 : d; }
-
-    private static String fmt(double d) { return String.format(Locale.ROOT, "%.1f", d); }
 }

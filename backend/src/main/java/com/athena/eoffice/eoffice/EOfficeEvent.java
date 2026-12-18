@@ -10,7 +10,9 @@ import java.time.Instant;
 @Table(name = "eoffice_events",
        uniqueConstraints = @UniqueConstraint(name = "uk_eoffice_event_ext", columnNames = "external_id"),
        indexes = {@Index(name = "ix_evt_employee", columnList = "employee_id,occurred_at"),
-                  @Index(name = "ix_evt_workitem", columnList = "work_item_id")})
+                  @Index(name = "ix_evt_workitem", columnList = "work_item_id"),
+                  @Index(name = "ix_evt_target", columnList = "target_employee_id"),
+                  @Index(name = "ix_evt_ingested", columnList = "ingested_at")})
 @Getter @Setter @NoArgsConstructor @AllArgsConstructor @Builder
 public class EOfficeEvent {
     @Id @GeneratedValue(strategy = GenerationType.SEQUENCE, generator = "evt_seq")
@@ -25,10 +27,21 @@ public class EOfficeEvent {
     private String fileNumber;
     @Column(name = "employee_code", nullable = false, length = 50)
     private String employeeCode;
+    /** Valid time: when the movement happened in e-Office. */
     @Column(name = "occurred_at", nullable = false)
     private Instant occurredAt;
+    /** Transaction time: when this system first learned of it (millisecond precision). */
     @Column(name = "ingested_at", nullable = false)
     private Instant ingestedAt;
+
+    @Column(name = "target_employee_code", length = 50)
+    private String targetEmployeeCode;
+    @Column(name = "target_employee_id")
+    private Long targetEmployeeId;
+    @Column(length = 500)
+    private String subject;
+    @Column(length = 100)
+    private String category;
 
     @Column(name = "employee_id")
     private Long employeeId;

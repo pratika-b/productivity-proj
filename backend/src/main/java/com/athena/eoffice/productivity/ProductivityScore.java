@@ -38,6 +38,16 @@ public class ProductivityScore {
     @Column(name = "weight_set_id", nullable = false) private Long weightSetId;
     @Column(name = "computed_at", nullable = false) private Instant computedAt;
 
+    /** Provenance: everything needed to recompute this score as a pure function (see ScoreCalculator). */
+    @Column(name = "rule_set_version") private Long ruleSetVersion;
+    /** Transaction-time cutoff: only events ingested at or before this instant were visible to the computation. */
+    @Column(name = "ingest_cutoff") private Instant ingestCutoff;
+    @Column(name = "inputs_hash", length = 64) private String inputsHash;
+    @Column(name = "events_hash", length = 64) private String eventsHash;
+    @Column(name = "result_hash", length = 64) private String resultHash;
+    /** Canonical mutable inputs (goal progress, tasks) plus the event leaf digests used. */
+    @Column(name = "snapshot", columnDefinition = "text") private String snapshotJson;
+
     public Double component(Component c) {
         return switch (c) { case GOAL_ACHIEVEMENT -> goalAchievement; case TIMELINESS -> timeliness;
             case QUALITY -> quality; case WORKLOAD -> workload; };
