@@ -30,4 +30,8 @@ public interface EventRepo extends JpaRepository<EOfficeEvent, Long> {
     long countLateForScoring(@Param("items") Collection<Long> items, @Param("cutoff") Instant cutoff, @Param("to") Instant to);
 
     List<EOfficeEvent> findByWorkItemIdOrderByOccurredAtAscIdAsc(Long workItemId);
+
+    /** (workItemId, employeeId, targetEmployeeId) of the events of the given files - who is involved in which file. */
+    @Query("select distinct e.workItemId, e.employeeId, e.targetEmployeeId from EOfficeEvent e where e.workItemId in :items")
+    List<Object[]> findInvolvement(@Param("items") Collection<Long> items);
 }

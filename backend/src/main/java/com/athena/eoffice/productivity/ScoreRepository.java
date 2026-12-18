@@ -16,4 +16,7 @@ public interface ScoreRepository extends JpaRepository<ProductivityScore, Long> 
 
     @Query("select s from ProductivityScore s where s.userId in :ids and s.periodEnd <= :start order by s.periodEnd desc")
     List<ProductivityScore> findEarlier(@Param("ids") Collection<Long> ids, @Param("start") Instant start);
+
+    @Query("select s from ProductivityScore s where s.userId in :ids and s.periodEnd > :after")
+    List<ProductivityScore> findAffectedBy(@Param("ids") Collection<Long> ids, @Param("after") Instant after);
 }

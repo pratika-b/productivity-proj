@@ -113,6 +113,41 @@ public class ScoreService {
         return new ComputeResult(computed, raised, w.getId(), (System.nanoTime() - t0) / 1_000_000);
     }
 
+    public record IncrementalResult(int touchedFiles, int affectedEmployees, int scoresRecomputed, long millis) { }
+
+    /**
+     * Incremental rescoring: after events were ingested, recompute only the scores that can have changed -
+     * those of employees involved in a touched file, for periods ending after the earliest touched valid time.
+     * Everything else keeps its stored score (and provenance) untouched.
+     */
+    public IncrementalResult rescoreAffected(Map<Long, Instant> touchedFiles, Long actorId) {
+        long t0 = System.nanoTime();
+        if (touchedFiles == null || touchedFiles.isEmpty()) return new IncrementalResult(0, 0, 0, 0);
+        List<Long> files = new ArrayList<>(touchedFiles.keySet());
+        Map<Long, Instant> userMin = new HashMap<>();
+        for (int i = 0; i < files.size(); i += 5000) {
+            for (Object[] r : events.findInvolvement(files.subList(i, Math.min(files.size(), i + 5000)))) {
+                Instant tmin = touchedFiles.get((Long) r[0]);
+                for (int k = 1; k <= 2; k++) if (r[k] != null) userMin.merge((Long) r[k], tmin, (a, b) -> a.isBefore(b) ? a : b);
+            }
+        }
+        Instant global = userMin.values().stream().min(Comparator.naturalOrder()).orElse(null);
+        if (global == null) return new IncrementalResult(files.size(), 0, 0, 0);
+        List<Long> uids = new ArrayList<>(userMin.keySet());
+        Map<List<Object>, Set<Long>> groups = new LinkedHashMap<>();
+        for (int i = 0; i < uids.size(); i += 5000) {
+            for (ProductivityScore s : scores.findAffectedBy(uids.subList(i, Math.min(uids.size(), i + 5000)), global)) {
+                if (s.getPeriodEnd().isAfter(userMin.get(s.getUserId())))
+                    groups.computeIfAbsent(Arrays.asList(s.getPeriodStart(), s.getPeriodEnd(), s.getCycle()), k -> new TreeSet<>()).add(s.getUserId());
+            }
+        }
+        int recomputed = 0;
+        for (var g : groups.entrySet()) {
+            recomputed += compute((Instant) g.getKey().get(0), (Instant) g.getKey().get(1), (String) g.getKey().get(2), g.getValue(), actorId).scoresComputed();
+        }
+        return new IncrementalResult(files.size(), userMin.size(), recomputed, (System.nanoTime() - t0) / 1_000_000);
+    }
+
     /** Loads the calculator inputs of many users at once (batched queries). */
     public Map<Long, ScoreCalculator.Inputs> loadInputs(List<Long> ids, Instant from, Instant to, ScoreWeightSet w,
                                                        RuleSetService.RuleSet rs, Instant cutoff) {

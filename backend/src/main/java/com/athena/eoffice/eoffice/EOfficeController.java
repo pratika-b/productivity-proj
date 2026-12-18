@@ -37,6 +37,9 @@ public class EOfficeController {
     private final KeyResultRepository keyResults;
     private final AuditService audit;
     private final CurrentUser currentUser;
+    private final com.athena.eoffice.productivity.ScoreService scoreService;
+    private final com.fasterxml.jackson.databind.ObjectMapper mapper;
+    @org.springframework.beans.factory.annotation.Value("${app.scoring.rescore-on-ingest:true}") private boolean rescoreOnIngest;
 
     /** Pull from the configured adapter (idempotent: re-running never double counts). */
     @PostMapping("/sync")
@@ -44,15 +47,27 @@ public class EOfficeController {
     public ApiResponse<Object> sync(@RequestParam(required = false) Instant since,
                                     @RequestParam(defaultValue = "5000") int limit) {
         var fetched = adapter.fetchEvents(since, Math.min(limit, IngestionService.MAX_BATCH));
-        var result = ingestion.ingest(fetched, currentUser.get().getId(), "adapter:" + adapter.name());
-        return ApiResponse.ok("Sync complete (" + adapter.name() + ")", result);
+        return ApiResponse.ok("Sync complete (" + adapter.name() + ")", ingestAndRescore(fetched, "adapter:" + adapter.name()));
     }
 
     /** Push events directly (webhook-style). Same idempotent pipeline as {@link #sync}. */
     @PostMapping("/events")
     @PreAuthorize("hasRole('ADMIN')")
-    public ApiResponse<IngestionService.IngestResult> push(@RequestBody EventsRequest req) {
-        return ApiResponse.ok(ingestion.ingest(req.events(), currentUser.get().getId(), "push"));
+    public ApiResponse<Map<String, Object>> push(@RequestBody EventsRequest req) {
+        return ApiResponse.ok(ingestAndRescore(req.events(), "push"));
+    }
+
+    /**
+     * Ingests, then (if enabled) incrementally rescores only the scores the new events can have changed.
+     * Late and out-of-order events are handled the same way: replay is order-independent, so a rescore of the
+     * affected scores equals a full recompute.
+     */
+    Map<String, Object> ingestAndRescore(List<EOfficeEventDto> batch, String source) {
+        Long actor = currentUser.get().getId();
+        var outcome = ingestion.ingestDetailed(batch, actor, source);
+        Map<String, Object> out = new java.util.LinkedHashMap<>(mapper.convertValue(outcome.result(), new com.fasterxml.jackson.core.type.TypeReference<Map<String, Object>>() { }));
+        if (rescoreOnIngest && !outcome.touchedWorkItems().isEmpty()) out.put("rescore", scoreService.rescoreAffected(outcome.touchedWorkItems(), actor));
+        return out;
     }
 
     @GetMapping("/events")
