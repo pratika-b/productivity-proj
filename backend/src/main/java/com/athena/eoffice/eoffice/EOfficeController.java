@@ -37,9 +37,7 @@ public class EOfficeController {
     private final KeyResultRepository keyResults;
     private final AuditService audit;
     private final CurrentUser currentUser;
-    private final com.athena.eoffice.productivity.ScoreService scoreService;
-    private final com.fasterxml.jackson.databind.ObjectMapper mapper;
-    @org.springframework.beans.factory.annotation.Value("${app.scoring.rescore-on-ingest:true}") private boolean rescoreOnIngest;
+    private final IngestPipeline pipeline;
 
     /** Pull from the configured adapter (idempotent: re-running never double counts). */
     @PostMapping("/sync")
@@ -57,30 +55,8 @@ public class EOfficeController {
         return ApiResponse.ok(ingestAndRescore(req.events(), "push"));
     }
 
-    /**
-     * Ingests, then (if enabled) incrementally rescores only the scores the new events can have changed.
-     * Late and out-of-order events are handled the same way: replay is order-independent, so a rescore of the
-     * affected scores equals a full recompute.
-     */
     Map<String, Object> ingestAndRescore(List<EOfficeEventDto> batch, String source) {
-        Long actor = currentUser.get().getId();
-        var outcome = ingestion.ingestDetailed(batch, actor, source);
-        Map<String, Object> out = new java.util.LinkedHashMap<>(mapper.convertValue(outcome.result(), new com.fasterxml.jackson.core.type.TypeReference<Map<String, Object>>() { }));
-        if (rescoreOnIngest && !outcome.touchedWorkItems().isEmpty()) out.put("rescore", scoreService.rescoreAffected(outcome.touchedWorkItems(), actor));
-        return out;
-    }
-
-    @GetMapping("/events")
-    public ApiResponse<List<EOfficeEvent>> listEvents(@RequestParam Long employeeId, @RequestParam(defaultValue = "50") int limit) {
-        User actor = currentUser.get();
-        requireOwnOrAdmin(actor, employeeId);
-        return ApiResponse.ok(events.findByEmployeeIdOrderByOccurredAtDesc(employeeId, PageRequest.of(0, Math.min(limit, 500))));
-    }
-
-    @GetMapping("/work-items")
-    public ApiResponse<List<WorkItem>> listWorkItems(@RequestParam Long assigneeId, @RequestParam(defaultValue = "50") int limit) {
-        requireOwnOrAdmin(currentUser.get(), assigneeId);
-        return ApiResponse.ok(workItems.findByAssigneeIdOrderByIdDesc(assigneeId, PageRequest.of(0, Math.min(limit, 500))));
+        return pipeline.ingest(batch, currentUser.get().getId(), source);
     }
 
     /** Replayed movement history of a file: who held it, when, for how long. Rebuilt from events, not from the work-item row. */
