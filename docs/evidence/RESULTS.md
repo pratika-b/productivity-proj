@@ -7,11 +7,11 @@ Nothing below is typed by hand. All data is **synthetic** (seeded generators); s
 
 ### 1000 seeded employees
 
-- Run at (UTC): 2026-12-18T16:28:45Z, git `497f664`
-- Host: 4 CPUs, 16473148 kB RAM; Docker version 29.9.3, build 5457199
+- Run at (UTC): 2026-12-18T17:26:44Z, git `f2f0a0e`
+- Host: 4 CPUs, 16473144 kB RAM; Docker version 29.9.3, build 5457199
 - Stack: Postgres 16 (`postgres:16-alpine`), backend on `eclipse-temurin:17-jre-alpine`, profile: dev, show-sql=false (Hikari max pool 5)
 - Client: python 3.13.18 stdlib http.client, keep-alive, same host as server (loopback)
-- Seeding took 9.4 s wall-clock. Stage seconds: `{"org_and_users": 1.316, "goals_and_key_results": 0.938, "ingest_events": 2.279, "compute_scores": 0.751, "survey_responses": 4.022}`
+- Seeding took 11.3 s wall-clock. Stage seconds: `{"org_and_users": 1.337, "goals_and_key_results": 0.904, "ingest_events": 2.742, "compute_scores": 1.451, "survey_responses": 4.724}`
 - Seeded: 16493 events generated, 1004 scores computed, 32 alerts raised, 687 survey responses
 - Row counts before measurement: `{"users": "1004", "goals": "1115", "key_results": "2001", "eoffice_events": "16493", "work_items": "6000", "productivity_scores": "1004", "score_sources": "13001", "alerts": "32", "survey_submissions": "687", "survey_answers": "2061", "audit_logs": "703"}`
 - Row counts after measurement (the POST scenarios add rows): `{"users": "1004", "goals": "1115", "key_results": "2001", "eoffice_events": "66543", "work_items": "31025", "productivity_scores": "1004", "score_sources": "13001", "alerts": "32", "survey_submissions": "687", "survey_answers": "2061", "audit_logs": "1944"}`
@@ -21,19 +21,20 @@ Nothing below is typed by hand. All data is **synthetic** (seeded generators); s
 
 | Endpoint | Requests | Errors | min | mean | p50 | p95 | p99 | max |
 |---|--:|--:|--:|--:|--:|--:|--:|--:|
-| GET /goals/{id} (point read) | 300 | 0 | 2.92 | 4.45 | 4.23 | 5.87 | 9.12 | 15.88 |
-| GET /goals?ownerId=&level=INDIVIDUAL | 300 | 0 | 3.07 | 4.48 | 4.19 | 6.45 | 8.75 | 11.78 |
-| GET /goals/{orgGoal}/tree?depth=2 | 100 | 0 | 8.49 | 12.60 | 12.41 | 16.17 | 17.36 | 19.24 |
-| GET /productivity/scores?userId= | 300 | 0 | 3.43 | 5.36 | 5.14 | 7.50 | 10.86 | 13.02 |
-| GET /productivity/scores/{id}/trace | 300 | 0 | 4.45 | 7.55 | 7.28 | 10.20 | 13.95 | 23.64 |
-| GET /alerts?userId= | 300 | 0 | 2.56 | 3.94 | 3.87 | 5.05 | 6.26 | 10.13 |
-| GET /eoffice/work-items?assigneeId= | 300 | 0 | 2.48 | 3.55 | 3.37 | 5.34 | 6.99 | 8.91 |
-| POST /eoffice/events (50 new events) | 100 | 0 | 10.57 | 15.57 | 15.38 | 18.71 | 20.51 | 21.71 |
-| POST /eoffice/events (50 duplicate events) | 100 | 0 | 5.27 | 7.22 | 6.87 | 9.70 | 14.23 | 16.10 |
-| POST /productivity/scores/compute (1 user) | 100 | 0 | 10.30 | 14.56 | 14.04 | 19.22 | 21.42 | 22.20 |
-| GET /surveys/{id}/results?groupBy=DEPARTMENT | 50 | 0 | 5.88 | 8.47 | 8.16 | 11.92 | 13.00 | 13.00 |
-| GET /surveys/{id}/results?groupBy=TEAM | 50 | 0 | 7.33 | 9.05 | 8.88 | 11.72 | 13.47 | 13.47 |
-| GET /audit/verify (full chain walk) | 3 | 0 | 11.69 | 12.48 | 12.34 | 13.40 | 13.40 | 13.40 |
+| GET /goals/{id} (point read) | 300 | 0 | 3.16 | 4.56 | 4.41 | 5.86 | 7.95 | 11.33 |
+| GET /goals?ownerId=&level=INDIVIDUAL | 300 | 0 | 3.22 | 4.68 | 4.56 | 6.67 | 8.21 | 8.77 |
+| GET /goals/{orgGoal}/tree?depth=2 | 100 | 0 | 10.25 | 14.09 | 14.11 | 16.27 | 16.94 | 20.07 |
+| GET /productivity/scores?userId= | 300 | 0 | 3.89 | 5.78 | 5.52 | 8.45 | 10.76 | 14.07 |
+| GET /productivity/scores/{id}/trace | 300 | 0 | 4.53 | 8.98 | 8.67 | 12.19 | 16.97 | 23.24 |
+| GET /productivity/scores/{id}/verify (recompute) | 300 | 0 | 6.63 | 9.77 | 9.43 | 12.87 | 15.29 | 17.56 |
+| GET /alerts?userId= | 300 | 0 | 2.34 | 3.78 | 3.68 | 4.82 | 7.02 | 10.84 |
+| GET /eoffice/work-items?assigneeId= | 300 | 300 | 2.10 | 3.28 | 3.09 | 4.89 | 6.76 | 11.56 |
+| POST /eoffice/events (50 new events) | 100 | 0 | 14.16 | 20.54 | 20.53 | 25.11 | 27.56 | 31.81 |
+| POST /eoffice/events (50 duplicate events) | 100 | 0 | 5.92 | 9.35 | 9.44 | 11.96 | 13.16 | 16.89 |
+| POST /productivity/scores/compute (1 user) | 100 | 0 | 12.40 | 16.52 | 16.30 | 20.87 | 22.15 | 24.77 |
+| GET /surveys/{id}/results?groupBy=DEPARTMENT | 50 | 0 | 5.36 | 8.91 | 8.66 | 11.38 | 13.89 | 13.89 |
+| GET /surveys/{id}/results?groupBy=TEAM | 50 | 0 | 7.92 | 10.83 | 10.73 | 12.39 | 12.96 | 12.96 |
+| GET /audit/verify (full chain walk) | 3 | 0 | 8.45 | 13.67 | 11.41 | 21.15 | 21.15 | 21.15 |
 
 (Endpoints with very few requests, e.g. `/audit/verify` with 3, have unreliable p95/p99; read min/mean/max.)
 
@@ -41,18 +42,19 @@ Nothing below is typed by hand. All data is **synthetic** (seeded generators); s
 
 | Endpoint | Requests | Errors | Throughput (req/s) | p50 | p95 | p99 | max |
 |---|--:|--:|--:|--:|--:|--:|--:|
-| GET /goals?ownerId=&level=INDIVIDUAL | 800 | 0 | 724.5 | 8.33 | 16.85 | 23.88 | 29.72 |
-| GET /productivity/scores?userId= | 800 | 0 | 657.0 | 9.10 | 19.74 | 27.30 | 31.52 |
-| GET /productivity/scores/{id}/trace | 800 | 0 | 478.3 | 13.15 | 25.28 | 33.20 | 50.21 |
-| POST /eoffice/events (50 new events) | 800 | 0 | 110.6 | 62.88 | 97.58 | 120.52 | 146.66 |
+| GET /goals?ownerId=&level=INDIVIDUAL | 800 | 0 | 816.9 | 7.45 | 14.98 | 19.89 | 24.99 |
+| GET /productivity/scores?userId= | 800 | 0 | 714.7 | 8.77 | 17.12 | 23.58 | 29.00 |
+| GET /productivity/scores/{id}/trace | 800 | 0 | 441.1 | 14.67 | 27.00 | 33.40 | 49.34 |
+| GET /productivity/scores/{id}/verify (recompute) | 800 | 0 | 311.6 | 21.29 | 38.33 | 44.92 | 66.91 |
+| POST /eoffice/events (50 new events) | 800 | 0 | 95.6 | 73.88 | 111.24 | 138.56 | 170.11 |
 
 ### 10000 seeded employees
 
-- Run at (UTC): 2026-12-18T16:34:02Z, git `497f664`
-- Host: 4 CPUs, 16473148 kB RAM; Docker version 29.9.3, build 5457199
+- Run at (UTC): 2026-12-18T17:34:11Z, git `f2f0a0e`
+- Host: 4 CPUs, 16473144 kB RAM; Docker version 29.9.3, build 5457199
 - Stack: Postgres 16 (`postgres:16-alpine`), backend on `eclipse-temurin:17-jre-alpine`, profile: dev, show-sql=false (Hikari max pool 5)
 - Client: python 3.13.18 stdlib http.client, keep-alive, same host as server (loopback)
-- Seeding took 56.5 s wall-clock. Stage seconds: `{"org_and_users": 3.715, "goals_and_key_results": 5.797, "ingest_events": 19.178, "compute_scores": 5.467, "survey_responses": 22.244}`
+- Seeding took 60.1 s wall-clock. Stage seconds: `{"org_and_users": 4.507, "goals_and_key_results": 5.528, "ingest_events": 20.773, "compute_scores": 7.57, "survey_responses": 21.575}`
 - Seeded: 164967 events generated, 10004 scores computed, 440 alerts raised, 6937 survey responses
 - Row counts before measurement: `{"users": "10004", "goals": "11105", "key_results": "20001", "eoffice_events": "164967", "work_items": "60000", "productivity_scores": "10004", "score_sources": "130001", "alerts": "440", "survey_submissions": "6937", "survey_answers": "20811", "audit_logs": "7027"}`
 - Row counts after measurement (the POST scenarios add rows): `{"users": "10004", "goals": "11105", "key_results": "20001", "eoffice_events": "215017", "work_items": "85025", "productivity_scores": "10004", "score_sources": "130001", "alerts": "440", "survey_submissions": "6937", "survey_answers": "20811", "audit_logs": "8268"}`
@@ -62,19 +64,20 @@ Nothing below is typed by hand. All data is **synthetic** (seeded generators); s
 
 | Endpoint | Requests | Errors | min | mean | p50 | p95 | p99 | max |
 |---|--:|--:|--:|--:|--:|--:|--:|--:|
-| GET /goals/{id} (point read) | 300 | 0 | 2.65 | 4.29 | 3.94 | 6.48 | 8.80 | 14.70 |
-| GET /goals?ownerId=&level=INDIVIDUAL | 300 | 0 | 2.76 | 3.85 | 3.68 | 5.09 | 7.59 | 8.22 |
-| GET /goals/{orgGoal}/tree?depth=2 | 100 | 0 | 21.98 | 33.34 | 33.36 | 40.88 | 48.44 | 60.00 |
-| GET /productivity/scores?userId= | 300 | 0 | 3.18 | 4.57 | 4.51 | 5.74 | 7.30 | 9.41 |
-| GET /productivity/scores/{id}/trace | 300 | 0 | 3.46 | 5.84 | 5.77 | 7.67 | 8.25 | 13.13 |
-| GET /alerts?userId= | 300 | 0 | 2.48 | 3.98 | 3.84 | 5.26 | 7.05 | 16.48 |
-| GET /eoffice/work-items?assigneeId= | 300 | 0 | 2.21 | 3.50 | 3.47 | 4.34 | 5.65 | 7.96 |
-| POST /eoffice/events (50 new events) | 100 | 0 | 12.49 | 17.54 | 17.05 | 21.18 | 25.65 | 40.18 |
-| POST /eoffice/events (50 duplicate events) | 100 | 0 | 4.57 | 7.21 | 7.10 | 8.90 | 11.46 | 13.48 |
-| POST /productivity/scores/compute (1 user) | 100 | 0 | 8.37 | 14.43 | 14.75 | 18.15 | 19.84 | 24.81 |
-| GET /surveys/{id}/results?groupBy=DEPARTMENT | 50 | 0 | 20.24 | 29.84 | 29.37 | 35.52 | 39.87 | 39.87 |
-| GET /surveys/{id}/results?groupBy=TEAM | 50 | 0 | 28.83 | 35.03 | 35.47 | 41.76 | 44.44 | 44.44 |
-| GET /audit/verify (full chain walk) | 3 | 0 | 39.24 | 41.68 | 41.95 | 43.86 | 43.86 | 43.86 |
+| GET /goals/{id} (point read) | 300 | 0 | 2.61 | 4.27 | 4.11 | 6.37 | 7.97 | 8.76 |
+| GET /goals?ownerId=&level=INDIVIDUAL | 300 | 0 | 3.19 | 4.44 | 4.20 | 5.88 | 7.95 | 13.51 |
+| GET /goals/{orgGoal}/tree?depth=2 | 100 | 0 | 20.47 | 33.39 | 32.03 | 47.45 | 59.56 | 67.26 |
+| GET /productivity/scores?userId= | 300 | 0 | 3.11 | 4.32 | 4.25 | 5.61 | 6.91 | 9.45 |
+| GET /productivity/scores/{id}/trace | 300 | 0 | 3.41 | 6.70 | 6.46 | 10.52 | 14.29 | 19.24 |
+| GET /productivity/scores/{id}/verify (recompute) | 300 | 0 | 5.16 | 8.13 | 7.73 | 11.55 | 13.22 | 15.61 |
+| GET /alerts?userId= | 300 | 0 | 2.64 | 3.99 | 3.93 | 4.74 | 6.31 | 8.34 |
+| GET /eoffice/work-items?assigneeId= | 300 | 300 | 2.53 | 3.11 | 3.00 | 3.68 | 5.86 | 9.09 |
+| POST /eoffice/events (50 new events) | 100 | 0 | 13.92 | 18.79 | 18.98 | 21.53 | 24.08 | 24.49 |
+| POST /eoffice/events (50 duplicate events) | 100 | 0 | 5.40 | 7.67 | 7.42 | 9.43 | 11.25 | 11.91 |
+| POST /productivity/scores/compute (1 user) | 100 | 0 | 11.84 | 15.42 | 15.15 | 18.71 | 21.36 | 25.57 |
+| GET /surveys/{id}/results?groupBy=DEPARTMENT | 50 | 0 | 17.52 | 25.38 | 24.78 | 33.33 | 35.70 | 35.70 |
+| GET /surveys/{id}/results?groupBy=TEAM | 50 | 0 | 26.79 | 34.06 | 33.66 | 41.07 | 41.95 | 41.95 |
+| GET /audit/verify (full chain walk) | 3 | 0 | 28.50 | 33.34 | 34.10 | 37.43 | 37.43 | 37.43 |
 
 (Endpoints with very few requests, e.g. `/audit/verify` with 3, have unreliable p95/p99; read min/mean/max.)
 
@@ -82,89 +85,188 @@ Nothing below is typed by hand. All data is **synthetic** (seeded generators); s
 
 | Endpoint | Requests | Errors | Throughput (req/s) | p50 | p95 | p99 | max |
 |---|--:|--:|--:|--:|--:|--:|--:|
-| GET /goals?ownerId=&level=INDIVIDUAL | 800 | 0 | 843.8 | 6.99 | 15.07 | 19.64 | 32.29 |
-| GET /productivity/scores?userId= | 800 | 0 | 725.0 | 9.03 | 17.30 | 21.11 | 26.09 |
-| GET /productivity/scores/{id}/trace | 800 | 0 | 461.1 | 14.12 | 26.62 | 31.16 | 36.10 |
-| POST /eoffice/events (50 new events) | 800 | 0 | 113.4 | 61.65 | 93.90 | 109.60 | 137.12 |
+| GET /goals?ownerId=&level=INDIVIDUAL | 800 | 0 | 810.6 | 7.54 | 15.57 | 21.65 | 34.36 |
+| GET /productivity/scores?userId= | 800 | 0 | 710.7 | 8.92 | 17.43 | 22.86 | 27.29 |
+| GET /productivity/scores/{id}/trace | 800 | 0 | 505.6 | 13.08 | 23.86 | 29.44 | 39.08 |
+| GET /productivity/scores/{id}/verify (recompute) | 800 | 0 | 353.1 | 19.27 | 33.00 | 39.84 | 47.51 |
+| POST /eoffice/events (50 new events) | 800 | 0 | 108.4 | 65.40 | 100.00 | 116.38 | 142.05 |
 
 ## 2. Detection of injected productivity drops
 
-Method: per seed, one cohort of 500 synthetic employees per injected magnitude plus an uninjected control cohort; 6 monthly periods; in the final period a random 10% of each injected cohort has both its on-time probability and its noting probability reduced by the magnitude (absolute, e.g. 0.30 = 30 percentage points). A prediction is an alert on the final-period score. Thresholds under test: SCORE_DROP fires on an overall fall of >= 15.0 points; COMPONENT_DROP on a component fall of >= 25.0 points. "any-drop" = SCORE_DROP or any COMPONENT_DROP alert.
+Method: per seed, one cohort of 500 synthetic employees per injected magnitude plus an uninjected control cohort; 6 monthly periods; in the final period a random 10% of each injected cohort has both its on-time probability and its noting probability reduced by the magnitude (absolute, e.g. 0.30 = 30 percentage points). A prediction is an alert on the final-period score. Thresholds under test: SCORE_DROP fires on an overall fall of >= 15.0 points; COMPONENT_DROP on a component fall of >= 25.0 points. "any-drop" = SCORE_DROP or any COMPONENT_DROP alert. BASELINE_DEVIATION (round 2) compares the final-period score with the employee's OWN previous periods: fires at >= 2.0 standard deviations below their mean (sd floored at 3.0 points, needs >= 3 earlier periods); its parameters were fixed before the evaluation and not tuned on it. All detectors are evaluated on the same cohorts and the same scores in each run.
 
-### Seed 1 (wall 68.1 s)
-
-| Injected drop | Injected n | Mean overall-score fall (injected) | Detector | TP | FP | FN | Precision | Recall | False-positive rate |
-|--:|--:|--:|---|--:|--:|--:|--:|--:|--:|
-| 0 (control) | 0 | n/a | SCORE_DROP | 0 | 38 | 0 | 0.000 | n/a | 0.076 |
-| 0 (control) | 0 | n/a | any-drop | 0 | 85 | 0 | 0.000 | n/a | 0.170 |
-| 0.10 | 50 | 9.11 | SCORE_DROP | 13 | 17 | 37 | 0.433 | 0.260 | 0.038 |
-| 0.10 | 50 | 9.11 | any-drop | 23 | 67 | 27 | 0.256 | 0.460 | 0.149 |
-| 0.20 | 50 | 16.84 | SCORE_DROP | 30 | 20 | 20 | 0.600 | 0.600 | 0.044 |
-| 0.20 | 50 | 16.84 | any-drop | 40 | 57 | 10 | 0.412 | 0.800 | 0.127 |
-| 0.30 | 50 | 23.40 | SCORE_DROP | 40 | 23 | 10 | 0.635 | 0.800 | 0.051 |
-| 0.30 | 50 | 23.40 | any-drop | 46 | 63 | 4 | 0.422 | 0.920 | 0.140 |
-| 0.40 | 50 | 31.81 | SCORE_DROP | 47 | 20 | 3 | 0.702 | 0.940 | 0.044 |
-| 0.40 | 50 | 31.81 | any-drop | 50 | 65 | 0 | 0.435 | 1.000 | 0.144 |
-| 0.50 | 50 | 37.66 | SCORE_DROP | 50 | 24 | 0 | 0.676 | 1.000 | 0.053 |
-| 0.50 | 50 | 37.66 | any-drop | 50 | 71 | 0 | 0.413 | 1.000 | 0.158 |
-
-### Seed 2 (wall 66.6 s)
+### Seed 1 (wall 102.3 s)
 
 | Injected drop | Injected n | Mean overall-score fall (injected) | Detector | TP | FP | FN | Precision | Recall | False-positive rate |
 |--:|--:|--:|---|--:|--:|--:|--:|--:|--:|
-| 0 (control) | 0 | n/a | SCORE_DROP | 0 | 20 | 0 | 0.000 | n/a | 0.040 |
-| 0 (control) | 0 | n/a | any-drop | 0 | 77 | 0 | 0.000 | n/a | 0.154 |
-| 0.10 | 50 | 6.68 | SCORE_DROP | 9 | 18 | 41 | 0.333 | 0.180 | 0.040 |
-| 0.10 | 50 | 6.68 | any-drop | 19 | 62 | 31 | 0.235 | 0.380 | 0.138 |
-| 0.20 | 50 | 10.94 | SCORE_DROP | 16 | 23 | 34 | 0.410 | 0.320 | 0.051 |
-| 0.20 | 50 | 10.94 | any-drop | 26 | 72 | 24 | 0.265 | 0.520 | 0.160 |
-| 0.30 | 50 | 19.26 | SCORE_DROP | 37 | 22 | 13 | 0.627 | 0.740 | 0.049 |
-| 0.30 | 50 | 19.26 | any-drop | 44 | 68 | 6 | 0.393 | 0.880 | 0.151 |
-| 0.40 | 50 | 30.11 | SCORE_DROP | 48 | 28 | 2 | 0.632 | 0.960 | 0.062 |
-| 0.40 | 50 | 30.11 | any-drop | 49 | 64 | 1 | 0.434 | 0.980 | 0.142 |
-| 0.50 | 50 | 41.04 | SCORE_DROP | 50 | 20 | 0 | 0.714 | 1.000 | 0.044 |
-| 0.50 | 50 | 41.04 | any-drop | 50 | 63 | 0 | 0.443 | 1.000 | 0.140 |
+| 0 (control) | 0 | n/a | SCORE_DROP (fixed 15-pt drop vs previous period) | 0 | 38 | 0 | 0.000 | n/a | 0.076 |
+| 0 (control) | 0 | n/a | BASELINE_DEVIATION (z >= 2 vs own history) | 0 | 50 | 0 | 0.000 | n/a | 0.100 |
+| 0 (control) | 0 | n/a | SCORE_DROP or BASELINE_DEVIATION | 0 | 68 | 0 | 0.000 | n/a | 0.136 |
+| 0 (control) | 0 | n/a | any-drop (SCORE_DROP or COMPONENT_DROP) | 0 | 85 | 0 | 0.000 | n/a | 0.170 |
+| 0.10 | 50 | 9.11 | SCORE_DROP (fixed 15-pt drop vs previous period) | 13 | 17 | 37 | 0.433 | 0.260 | 0.038 |
+| 0.10 | 50 | 9.11 | BASELINE_DEVIATION (z >= 2 vs own history) | 16 | 27 | 34 | 0.372 | 0.320 | 0.060 |
+| 0.10 | 50 | 9.11 | SCORE_DROP or BASELINE_DEVIATION | 23 | 36 | 27 | 0.390 | 0.460 | 0.080 |
+| 0.10 | 50 | 9.11 | any-drop (SCORE_DROP or COMPONENT_DROP) | 23 | 67 | 27 | 0.256 | 0.460 | 0.149 |
+| 0.20 | 50 | 16.84 | SCORE_DROP (fixed 15-pt drop vs previous period) | 30 | 20 | 20 | 0.600 | 0.600 | 0.044 |
+| 0.20 | 50 | 16.84 | BASELINE_DEVIATION (z >= 2 vs own history) | 36 | 25 | 14 | 0.590 | 0.720 | 0.056 |
+| 0.20 | 50 | 16.84 | SCORE_DROP or BASELINE_DEVIATION | 39 | 34 | 11 | 0.534 | 0.780 | 0.076 |
+| 0.20 | 50 | 16.84 | any-drop (SCORE_DROP or COMPONENT_DROP) | 40 | 57 | 10 | 0.412 | 0.800 | 0.127 |
+| 0.30 | 50 | 23.40 | SCORE_DROP (fixed 15-pt drop vs previous period) | 40 | 23 | 10 | 0.635 | 0.800 | 0.051 |
+| 0.30 | 50 | 23.40 | BASELINE_DEVIATION (z >= 2 vs own history) | 48 | 40 | 2 | 0.545 | 0.960 | 0.089 |
+| 0.30 | 50 | 23.40 | SCORE_DROP or BASELINE_DEVIATION | 49 | 48 | 1 | 0.505 | 0.980 | 0.107 |
+| 0.30 | 50 | 23.40 | any-drop (SCORE_DROP or COMPONENT_DROP) | 46 | 63 | 4 | 0.422 | 0.920 | 0.140 |
+| 0.40 | 50 | 31.81 | SCORE_DROP (fixed 15-pt drop vs previous period) | 47 | 20 | 3 | 0.702 | 0.940 | 0.044 |
+| 0.40 | 50 | 31.81 | BASELINE_DEVIATION (z >= 2 vs own history) | 49 | 27 | 1 | 0.645 | 0.980 | 0.060 |
+| 0.40 | 50 | 31.81 | SCORE_DROP or BASELINE_DEVIATION | 49 | 36 | 1 | 0.577 | 0.980 | 0.080 |
+| 0.40 | 50 | 31.81 | any-drop (SCORE_DROP or COMPONENT_DROP) | 50 | 65 | 0 | 0.435 | 1.000 | 0.144 |
+| 0.50 | 50 | 37.66 | SCORE_DROP (fixed 15-pt drop vs previous period) | 50 | 24 | 0 | 0.676 | 1.000 | 0.053 |
+| 0.50 | 50 | 37.66 | BASELINE_DEVIATION (z >= 2 vs own history) | 50 | 36 | 0 | 0.581 | 1.000 | 0.080 |
+| 0.50 | 50 | 37.66 | SCORE_DROP or BASELINE_DEVIATION | 50 | 43 | 0 | 0.538 | 1.000 | 0.096 |
+| 0.50 | 50 | 37.66 | any-drop (SCORE_DROP or COMPONENT_DROP) | 50 | 71 | 0 | 0.413 | 1.000 | 0.158 |
 
-### Seed 3 (wall 66.6 s)
+### Seed 2 (wall 102.1 s)
 
 | Injected drop | Injected n | Mean overall-score fall (injected) | Detector | TP | FP | FN | Precision | Recall | False-positive rate |
 |--:|--:|--:|---|--:|--:|--:|--:|--:|--:|
-| 0 (control) | 0 | n/a | SCORE_DROP | 0 | 28 | 0 | 0.000 | n/a | 0.056 |
-| 0 (control) | 0 | n/a | any-drop | 0 | 84 | 0 | 0.000 | n/a | 0.168 |
-| 0.10 | 50 | 7.49 | SCORE_DROP | 14 | 17 | 36 | 0.452 | 0.280 | 0.038 |
-| 0.10 | 50 | 7.49 | any-drop | 22 | 66 | 28 | 0.250 | 0.440 | 0.147 |
-| 0.20 | 50 | 17.21 | SCORE_DROP | 27 | 20 | 23 | 0.575 | 0.540 | 0.044 |
-| 0.20 | 50 | 17.21 | any-drop | 40 | 71 | 10 | 0.360 | 0.800 | 0.158 |
-| 0.30 | 50 | 23.13 | SCORE_DROP | 40 | 32 | 10 | 0.556 | 0.800 | 0.071 |
-| 0.30 | 50 | 23.13 | any-drop | 44 | 72 | 6 | 0.379 | 0.880 | 0.160 |
-| 0.40 | 50 | 32.03 | SCORE_DROP | 48 | 33 | 2 | 0.593 | 0.960 | 0.073 |
-| 0.40 | 50 | 32.03 | any-drop | 50 | 75 | 0 | 0.400 | 1.000 | 0.167 |
-| 0.50 | 50 | 36.27 | SCORE_DROP | 50 | 24 | 0 | 0.676 | 1.000 | 0.053 |
-| 0.50 | 50 | 36.27 | any-drop | 50 | 75 | 0 | 0.400 | 1.000 | 0.167 |
+| 0 (control) | 0 | n/a | SCORE_DROP (fixed 15-pt drop vs previous period) | 0 | 20 | 0 | 0.000 | n/a | 0.040 |
+| 0 (control) | 0 | n/a | BASELINE_DEVIATION (z >= 2 vs own history) | 0 | 42 | 0 | 0.000 | n/a | 0.084 |
+| 0 (control) | 0 | n/a | SCORE_DROP or BASELINE_DEVIATION | 0 | 53 | 0 | 0.000 | n/a | 0.106 |
+| 0 (control) | 0 | n/a | any-drop (SCORE_DROP or COMPONENT_DROP) | 0 | 77 | 0 | 0.000 | n/a | 0.154 |
+| 0.10 | 50 | 6.68 | SCORE_DROP (fixed 15-pt drop vs previous period) | 9 | 18 | 41 | 0.333 | 0.180 | 0.040 |
+| 0.10 | 50 | 6.68 | BASELINE_DEVIATION (z >= 2 vs own history) | 14 | 28 | 36 | 0.333 | 0.280 | 0.062 |
+| 0.10 | 50 | 6.68 | SCORE_DROP or BASELINE_DEVIATION | 17 | 36 | 33 | 0.321 | 0.340 | 0.080 |
+| 0.10 | 50 | 6.68 | any-drop (SCORE_DROP or COMPONENT_DROP) | 19 | 62 | 31 | 0.235 | 0.380 | 0.138 |
+| 0.20 | 50 | 10.94 | SCORE_DROP (fixed 15-pt drop vs previous period) | 16 | 23 | 34 | 0.410 | 0.320 | 0.051 |
+| 0.20 | 50 | 10.94 | BASELINE_DEVIATION (z >= 2 vs own history) | 29 | 30 | 21 | 0.491 | 0.580 | 0.067 |
+| 0.20 | 50 | 10.94 | SCORE_DROP or BASELINE_DEVIATION | 30 | 46 | 20 | 0.395 | 0.600 | 0.102 |
+| 0.20 | 50 | 10.94 | any-drop (SCORE_DROP or COMPONENT_DROP) | 26 | 72 | 24 | 0.265 | 0.520 | 0.160 |
+| 0.30 | 50 | 19.26 | SCORE_DROP (fixed 15-pt drop vs previous period) | 37 | 22 | 13 | 0.627 | 0.740 | 0.049 |
+| 0.30 | 50 | 19.26 | BASELINE_DEVIATION (z >= 2 vs own history) | 41 | 36 | 9 | 0.532 | 0.820 | 0.080 |
+| 0.30 | 50 | 19.26 | SCORE_DROP or BASELINE_DEVIATION | 45 | 50 | 5 | 0.474 | 0.900 | 0.111 |
+| 0.30 | 50 | 19.26 | any-drop (SCORE_DROP or COMPONENT_DROP) | 44 | 68 | 6 | 0.393 | 0.880 | 0.151 |
+| 0.40 | 50 | 30.11 | SCORE_DROP (fixed 15-pt drop vs previous period) | 48 | 28 | 2 | 0.632 | 0.960 | 0.062 |
+| 0.40 | 50 | 30.11 | BASELINE_DEVIATION (z >= 2 vs own history) | 48 | 40 | 2 | 0.545 | 0.960 | 0.089 |
+| 0.40 | 50 | 30.11 | SCORE_DROP or BASELINE_DEVIATION | 49 | 52 | 1 | 0.485 | 0.980 | 0.116 |
+| 0.40 | 50 | 30.11 | any-drop (SCORE_DROP or COMPONENT_DROP) | 49 | 64 | 1 | 0.434 | 0.980 | 0.142 |
+| 0.50 | 50 | 41.04 | SCORE_DROP (fixed 15-pt drop vs previous period) | 50 | 20 | 0 | 0.714 | 1.000 | 0.044 |
+| 0.50 | 50 | 41.04 | BASELINE_DEVIATION (z >= 2 vs own history) | 50 | 35 | 0 | 0.588 | 1.000 | 0.078 |
+| 0.50 | 50 | 41.04 | SCORE_DROP or BASELINE_DEVIATION | 50 | 47 | 0 | 0.515 | 1.000 | 0.104 |
+| 0.50 | 50 | 41.04 | any-drop (SCORE_DROP or COMPONENT_DROP) | 50 | 63 | 0 | 0.443 | 1.000 | 0.140 |
+
+### Seed 3 (wall 94.8 s)
+
+| Injected drop | Injected n | Mean overall-score fall (injected) | Detector | TP | FP | FN | Precision | Recall | False-positive rate |
+|--:|--:|--:|---|--:|--:|--:|--:|--:|--:|
+| 0 (control) | 0 | n/a | SCORE_DROP (fixed 15-pt drop vs previous period) | 0 | 28 | 0 | 0.000 | n/a | 0.056 |
+| 0 (control) | 0 | n/a | BASELINE_DEVIATION (z >= 2 vs own history) | 0 | 47 | 0 | 0.000 | n/a | 0.094 |
+| 0 (control) | 0 | n/a | SCORE_DROP or BASELINE_DEVIATION | 0 | 59 | 0 | 0.000 | n/a | 0.118 |
+| 0 (control) | 0 | n/a | any-drop (SCORE_DROP or COMPONENT_DROP) | 0 | 84 | 0 | 0.000 | n/a | 0.168 |
+| 0.10 | 50 | 7.49 | SCORE_DROP (fixed 15-pt drop vs previous period) | 14 | 17 | 36 | 0.452 | 0.280 | 0.038 |
+| 0.10 | 50 | 7.49 | BASELINE_DEVIATION (z >= 2 vs own history) | 19 | 25 | 31 | 0.432 | 0.380 | 0.056 |
+| 0.10 | 50 | 7.49 | SCORE_DROP or BASELINE_DEVIATION | 23 | 36 | 27 | 0.390 | 0.460 | 0.080 |
+| 0.10 | 50 | 7.49 | any-drop (SCORE_DROP or COMPONENT_DROP) | 22 | 66 | 28 | 0.250 | 0.440 | 0.147 |
+| 0.20 | 50 | 17.21 | SCORE_DROP (fixed 15-pt drop vs previous period) | 27 | 20 | 23 | 0.575 | 0.540 | 0.044 |
+| 0.20 | 50 | 17.21 | BASELINE_DEVIATION (z >= 2 vs own history) | 36 | 44 | 14 | 0.450 | 0.720 | 0.098 |
+| 0.20 | 50 | 17.21 | SCORE_DROP or BASELINE_DEVIATION | 39 | 49 | 11 | 0.443 | 0.780 | 0.109 |
+| 0.20 | 50 | 17.21 | any-drop (SCORE_DROP or COMPONENT_DROP) | 40 | 71 | 10 | 0.360 | 0.800 | 0.158 |
+| 0.30 | 50 | 23.13 | SCORE_DROP (fixed 15-pt drop vs previous period) | 40 | 32 | 10 | 0.556 | 0.800 | 0.071 |
+| 0.30 | 50 | 23.13 | BASELINE_DEVIATION (z >= 2 vs own history) | 43 | 30 | 7 | 0.589 | 0.860 | 0.067 |
+| 0.30 | 50 | 23.13 | SCORE_DROP or BASELINE_DEVIATION | 45 | 45 | 5 | 0.500 | 0.900 | 0.100 |
+| 0.30 | 50 | 23.13 | any-drop (SCORE_DROP or COMPONENT_DROP) | 44 | 72 | 6 | 0.379 | 0.880 | 0.160 |
+| 0.40 | 50 | 32.03 | SCORE_DROP (fixed 15-pt drop vs previous period) | 48 | 33 | 2 | 0.593 | 0.960 | 0.073 |
+| 0.40 | 50 | 32.03 | BASELINE_DEVIATION (z >= 2 vs own history) | 47 | 28 | 3 | 0.627 | 0.940 | 0.062 |
+| 0.40 | 50 | 32.03 | SCORE_DROP or BASELINE_DEVIATION | 49 | 52 | 1 | 0.485 | 0.980 | 0.116 |
+| 0.40 | 50 | 32.03 | any-drop (SCORE_DROP or COMPONENT_DROP) | 50 | 75 | 0 | 0.400 | 1.000 | 0.167 |
+| 0.50 | 50 | 36.27 | SCORE_DROP (fixed 15-pt drop vs previous period) | 50 | 24 | 0 | 0.676 | 1.000 | 0.053 |
+| 0.50 | 50 | 36.27 | BASELINE_DEVIATION (z >= 2 vs own history) | 50 | 25 | 0 | 0.667 | 1.000 | 0.056 |
+| 0.50 | 50 | 36.27 | SCORE_DROP or BASELINE_DEVIATION | 50 | 40 | 0 | 0.556 | 1.000 | 0.089 |
+| 0.50 | 50 | 36.27 | any-drop (SCORE_DROP or COMPONENT_DROP) | 50 | 75 | 0 | 0.400 | 1.000 | 0.167 |
 
 ### Pooled across all 3 seeds
 
 | Injected drop | Detector | TP | FP | FN | Precision | Recall | False-positive rate |
 |--:|---|--:|--:|--:|--:|--:|--:|
-| 0 (control) | SCORE_DROP | 0 | 86 | 0 | 0.000 | n/a | 0.057 |
-| 0 (control) | any-drop | 0 | 246 | 0 | 0.000 | n/a | 0.164 |
-| 0.10 | SCORE_DROP | 36 | 52 | 114 | 0.409 | 0.240 | 0.039 |
-| 0.10 | any-drop | 64 | 195 | 86 | 0.247 | 0.427 | 0.144 |
-| 0.20 | SCORE_DROP | 73 | 63 | 77 | 0.537 | 0.487 | 0.047 |
-| 0.20 | any-drop | 106 | 200 | 44 | 0.346 | 0.707 | 0.148 |
-| 0.30 | SCORE_DROP | 117 | 77 | 33 | 0.603 | 0.780 | 0.057 |
-| 0.30 | any-drop | 134 | 203 | 16 | 0.398 | 0.893 | 0.150 |
-| 0.40 | SCORE_DROP | 143 | 81 | 7 | 0.638 | 0.953 | 0.060 |
-| 0.40 | any-drop | 149 | 204 | 1 | 0.422 | 0.993 | 0.151 |
-| 0.50 | SCORE_DROP | 150 | 68 | 0 | 0.688 | 1.000 | 0.050 |
-| 0.50 | any-drop | 150 | 209 | 0 | 0.418 | 1.000 | 0.155 |
+| 0 (control) | SCORE_DROP (fixed 15-pt drop vs previous period) | 0 | 86 | 0 | 0.000 | n/a | 0.057 |
+| 0 (control) | BASELINE_DEVIATION (z >= 2 vs own history) | 0 | 139 | 0 | 0.000 | n/a | 0.093 |
+| 0 (control) | SCORE_DROP or BASELINE_DEVIATION | 0 | 180 | 0 | 0.000 | n/a | 0.120 |
+| 0 (control) | any-drop (SCORE_DROP or COMPONENT_DROP) | 0 | 246 | 0 | 0.000 | n/a | 0.164 |
+| 0.10 | SCORE_DROP (fixed 15-pt drop vs previous period) | 36 | 52 | 114 | 0.409 | 0.240 | 0.039 |
+| 0.10 | BASELINE_DEVIATION (z >= 2 vs own history) | 49 | 80 | 101 | 0.380 | 0.327 | 0.059 |
+| 0.10 | SCORE_DROP or BASELINE_DEVIATION | 63 | 108 | 87 | 0.368 | 0.420 | 0.080 |
+| 0.10 | any-drop (SCORE_DROP or COMPONENT_DROP) | 64 | 195 | 86 | 0.247 | 0.427 | 0.144 |
+| 0.20 | SCORE_DROP (fixed 15-pt drop vs previous period) | 73 | 63 | 77 | 0.537 | 0.487 | 0.047 |
+| 0.20 | BASELINE_DEVIATION (z >= 2 vs own history) | 101 | 99 | 49 | 0.505 | 0.673 | 0.073 |
+| 0.20 | SCORE_DROP or BASELINE_DEVIATION | 108 | 129 | 42 | 0.456 | 0.720 | 0.096 |
+| 0.20 | any-drop (SCORE_DROP or COMPONENT_DROP) | 106 | 200 | 44 | 0.346 | 0.707 | 0.148 |
+| 0.30 | SCORE_DROP (fixed 15-pt drop vs previous period) | 117 | 77 | 33 | 0.603 | 0.780 | 0.057 |
+| 0.30 | BASELINE_DEVIATION (z >= 2 vs own history) | 132 | 106 | 18 | 0.555 | 0.880 | 0.079 |
+| 0.30 | SCORE_DROP or BASELINE_DEVIATION | 139 | 143 | 11 | 0.493 | 0.927 | 0.106 |
+| 0.30 | any-drop (SCORE_DROP or COMPONENT_DROP) | 134 | 203 | 16 | 0.398 | 0.893 | 0.150 |
+| 0.40 | SCORE_DROP (fixed 15-pt drop vs previous period) | 143 | 81 | 7 | 0.638 | 0.953 | 0.060 |
+| 0.40 | BASELINE_DEVIATION (z >= 2 vs own history) | 144 | 95 | 6 | 0.603 | 0.960 | 0.070 |
+| 0.40 | SCORE_DROP or BASELINE_DEVIATION | 147 | 140 | 3 | 0.512 | 0.980 | 0.104 |
+| 0.40 | any-drop (SCORE_DROP or COMPONENT_DROP) | 149 | 204 | 1 | 0.422 | 0.993 | 0.151 |
+| 0.50 | SCORE_DROP (fixed 15-pt drop vs previous period) | 150 | 68 | 0 | 0.688 | 1.000 | 0.050 |
+| 0.50 | BASELINE_DEVIATION (z >= 2 vs own history) | 150 | 96 | 0 | 0.610 | 1.000 | 0.071 |
+| 0.50 | SCORE_DROP or BASELINE_DEVIATION | 150 | 130 | 0 | 0.536 | 1.000 | 0.096 |
+| 0.50 | any-drop (SCORE_DROP or COMPONENT_DROP) | 150 | 209 | 0 | 0.418 | 1.000 | 0.155 |
 
 Precision is undefined (n/a) or 0 when nothing was injected: every alert in the control cohort is a false positive, so read the control row through its false-positive rate.
 
-## 3. Caveats (read before quoting any number)
+## 3. Late / out-of-order events: incremental rescoring vs full recompute
+
+Method: on a freshly seeded stack (`scripts/run_late_events.sh`; no other benchmark traffic), a batch of LATE events is ingested - for each chosen file a FORWARDED event to another employee and a NOTED event, with event times inside the already-scored period - then (a) only the affected scores are recomputed (`rescoreAffected`), then (b) every score is recomputed from scratch. Equality is checked per score on the result hash (all components, overall, applied weights). Rounds are cumulative on the same database.
+
+### 1000 employees (1004 scores and 6000 eligible files before; wall 4.9 s)
+
+| Late events | Files touched | Employees affected | Scores recomputed (incremental) | Scores whose value changed | Ingest ms | Incremental ms | Full recompute ms | Full / incremental | Incremental vs full mismatches |
+|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|
+| 2 | 1 | 2 | 2 | 2 | 11.9 | 45.8 | 885.3 | 19.3 | 0 |
+| 20 | 10 | 19 | 19 | 19 | 13.7 | 49.9 | 842.9 | 16.9 | 0 |
+| 200 | 100 | 180 | 180 | 166 | 39.8 | 158.0 | 728.0 | 4.6 | 0 |
+| 2000 | 1000 | 891 | 891 | 838 | 240.4 | 839.4 | 829.2 | 1.0 | 0 |
+
+### 10000 employees (10004 scores and 60000 eligible files before; wall 34.0 s)
+
+| Late events | Files touched | Employees affected | Scores recomputed (incremental) | Scores whose value changed | Ingest ms | Incremental ms | Full recompute ms | Full / incremental | Incremental vs full mismatches |
+|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|
+| 2 | 1 | 2 | 2 | 2 | 21.4 | 70.4 | 7706.8 | 109.5 | 0 |
+| 20 | 10 | 20 | 20 | 17 | 13.1 | 40.8 | 8046.8 | 197.2 | 0 |
+| 200 | 100 | 199 | 199 | 183 | 48.3 | 226.7 | 7544.0 | 33.3 | 0 |
+| 2000 | 1000 | 1826 | 1826 | 1690 | 314.8 | 1674.9 | 7752.7 | 4.6 | 0 |
+
+## 4. Dwell-time attribution: replay vs current-assignee
+
+Method: 300 synthetic employees, 3000 files per scenario with a KNOWN chain of holders (0-4 forwards, each holder keeps the file 4-100 h). Both methods see only what the ingestion pipeline stored. **current-assignee** credits a file's whole received-to-disposed time to the work item's `assigneeId` (round-1 method); **replay** rebuilds the movement from the stored events and credits each holder their own time. Error = sum over employees of |attributed - true| dwell hours, as a share of total true dwell ("share of dwell credited to the wrong person"). Scenarios: `clean` (complete log, in order); `out_of_order` (complete log, delivered shuffled in batches); `drop_N_pct_forwards` (N% of FORWARDED events never arrive). **Under a complete log replay is exact by construction**, so its 0 there is a consistency check; what the table measures is how wrong the baseline is and how both degrade when events are missing.
+
+| P(forward) | Scenario | Files with forwards | Current-assignee error share | Replay error share | Current-assignee mean abs err (h/employee) | Replay mean abs err (h/employee) | Files misattributed: current-assignee | Files misattributed: replay |
+|--:|---|--:|--:|--:|--:|--:|--:|--:|
+| 0.1 | clean | 295 | 0.1179 | 0.0000 | 68.2 | 0.0 | 0.0983 | 0.0000 |
+| 0.1 | out_of_order | 300 | 0.1282 | 0.0000 | 73.2 | 0.0 | 0.1000 | 0.0000 |
+| 0.1 | drop_5pct_forwards | 282 | 0.1053 | 0.0121 | 60.5 | 6.9 | 0.0940 | 0.0067 |
+| 0.1 | drop_10pct_forwards | 304 | 0.1240 | 0.0185 | 73.0 | 10.9 | 0.1013 | 0.0100 |
+| 0.1 | drop_20pct_forwards | 312 | 0.1187 | 0.0296 | 68.3 | 17.1 | 0.1040 | 0.0193 |
+| 0.3 | clean | 885 | 0.2063 | 0.0000 | 154.1 | 0.0 | 0.2950 | 0.0000 |
+| 0.3 | out_of_order | 875 | 0.2176 | 0.0000 | 160.2 | 0.0 | 0.2917 | 0.0000 |
+| 0.3 | drop_5pct_forwards | 885 | 0.2088 | 0.0291 | 153.4 | 21.3 | 0.2950 | 0.0207 |
+| 0.3 | drop_10pct_forwards | 886 | 0.2181 | 0.0490 | 161.2 | 36.3 | 0.2953 | 0.0420 |
+| 0.3 | drop_20pct_forwards | 900 | 0.2007 | 0.0658 | 149.6 | 49.1 | 0.3000 | 0.0693 |
+| 0.5 | clean | 1495 | 0.2557 | 0.0000 | 257.0 | 0.0 | 0.4983 | 0.0000 |
+| 0.5 | out_of_order | 1525 | 0.2419 | 0.0000 | 247.2 | 0.0 | 0.5083 | 0.0000 |
+| 0.5 | drop_5pct_forwards | 1495 | 0.2619 | 0.0346 | 266.7 | 35.2 | 0.4983 | 0.0427 |
+| 0.5 | drop_10pct_forwards | 1511 | 0.2447 | 0.0655 | 242.4 | 64.9 | 0.5037 | 0.0927 |
+| 0.5 | drop_20pct_forwards | 1523 | 0.2587 | 0.0918 | 258.3 | 91.6 | 0.5077 | 0.1580 |
+
+## 5. DB-level append-only protection
+
+Transcript of `scripts/verify_db_hardening.sh` on PostgreSQL 16: `docs/evidence/db-hardening.txt`.
+
+## 6. Caveats (read before quoting any number)
 
 - All data is synthetic and generated by this repository's own generators; no real e-Office data was used. Detection performance on real workloads is **unknown**.
 - Precision/recall depend on the generator (binomial noise from 8-12 files per month, baseline spread U(0.70,0.95)) and on the alert thresholds, which were fixed defaults and were not tuned on these runs.
 - Latency was measured with the client and the server on the same machine over loopback, with SQL logging disabled, the dev profile's connection pool of 5, and a single Postgres container. It says nothing about network latency or production hardware.
 - Users/goals/key results in the benchmark database are inserted directly through repositories (not via the HTTP API) for speed; e-Office events, scores and survey responses go through the production service code.
 - `/audit/verify` is O(entries); its time grows with the audit log size.
+- The attribution experiment compares two methods on a simulator whose forwarding behaviour is an assumption (forward probability, hold times); the size of the current-assignee error scales directly with how often files are forwarded in real e-Office use, which is unknown.
+- Late-event timings are single runs on one machine (no repetitions), so they show orders of magnitude, not precise ratios.

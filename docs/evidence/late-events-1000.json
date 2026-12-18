@@ -1,0 +1,70 @@
+{
+  "employees": 1000,
+  "scoresBefore": 1004,
+  "eligibleWorkItems": 6000,
+  "seed": 1,
+  "rounds": [
+    {
+      "lateEvents": 2,
+      "ingested": 2,
+      "filesTouched": 1,
+      "affectedEmployees": 2,
+      "scoresRecomputedIncrementally": 2,
+      "scoresWhoseValueChanged": 2,
+      "totalScores": 1004,
+      "ingestMs": 11.9,
+      "incrementalMs": 45.8,
+      "fullRecomputeMs": 885.3,
+      "speedup": 19.3,
+      "incrementalVsFullMismatches": 0,
+      "rowsTouchedByIncremental": 2
+    },
+    {
+      "lateEvents": 20,
+      "ingested": 20,
+      "filesTouched": 10,
+      "affectedEmployees": 19,
+      "scoresRecomputedIncrementally": 19,
+      "scoresWhoseValueChanged": 19,
+      "totalScores": 1004,
+      "ingestMs": 13.7,
+      "incrementalMs": 49.9,
+      "fullRecomputeMs": 842.9,
+      "speedup": 16.9,
+      "incrementalVsFullMismatches": 0,
+      "rowsTouchedByIncremental": 19
+    },
+    {
+      "lateEvents": 200,
+      "ingested": 200,
+      "filesTouched": 100,
+      "affectedEmployees": 180,
+      "scoresRecomputedIncrementally": 180,
+      "scoresWhoseValueChanged": 166,
+      "totalScores": 1004,
+      "ingestMs": 39.8,
+      "incrementalMs": 158.0,
+      "fullRecomputeMs": 728.0,
+      "speedup": 4.6,
+      "incrementalVsFullMismatches": 0,
+      "rowsTouchedByIncremental": 180
+    },
+    {
+      "lateEvents": 2000,
+      "ingested": 2000,
+      "filesTouched": 1000,
+      "affectedEmployees": 891,
+      "scoresRecomputedIncrementally": 891,
+      "scoresWhoseValueChanged": 838,
+      "totalScores": 1004,
+      "ingestMs": 240.4,
+      "incrementalMs": 839.4,
+      "fullRecomputeMs": 829.2,
+      "speedup": 1.0,
+      "incrementalVsFullMismatches": 0,
+      "rowsTouchedByIncremental": 891
+    }
+  ],
+  "wall_seconds": 4.9,
+  "generated_at_utc": "2026-12-18T17:36:36Z"
+}

@@ -1,4 +1,40 @@
 {
+  "pooled_scoreDropDetector": {
+    "tp": 160,
+    "fp": 131,
+    "fn": 90,
+    "precision": 0.5498,
+    "recall": 0.64,
+    "tn": 2619,
+    "falsePositiveRate": 0.0476
+  },
+  "pooled_anyDropDetector": {
+    "tp": 188,
+    "fp": 406,
+    "fn": 62,
+    "precision": 0.3165,
+    "recall": 0.752,
+    "tn": 2344,
+    "falsePositiveRate": 0.1476
+  },
+  "pooled_baselineDeviationDetector": {
+    "tp": 182,
+    "fp": 211,
+    "fn": 68,
+    "precision": 0.4631,
+    "recall": 0.728,
+    "tn": 2539,
+    "falsePositiveRate": 0.0767
+  },
+  "pooled_scoreDropOrBaselineDetector": {
+    "tp": 191,
+    "fp": 284,
+    "fn": 59,
+    "precision": 0.4021,
+    "recall": 0.764,
+    "tn": 2466,
+    "falsePositiveRate": 0.1033
+  },
   "seed": 2,
   "cohortSize": 500,
   "periods": 6,
@@ -35,6 +71,22 @@
         "precision": 0.0,
         "tn": 423,
         "falsePositiveRate": 0.154
+      },
+      "baselineDeviationDetector": {
+        "tp": 0,
+        "fp": 42,
+        "fn": 0,
+        "precision": 0.0,
+        "tn": 458,
+        "falsePositiveRate": 0.084
+      },
+      "scoreDropOrBaselineDetector": {
+        "tp": 0,
+        "fp": 53,
+        "fn": 0,
+        "precision": 0.0,
+        "tn": 447,
+        "falsePositiveRate": 0.106
       }
     },
     {
@@ -60,6 +112,24 @@
         "recall": 0.38,
         "tn": 388,
         "falsePositiveRate": 0.1378
+      },
+      "baselineDeviationDetector": {
+        "tp": 14,
+        "fp": 28,
+        "fn": 36,
+        "precision": 0.3333,
+        "recall": 0.28,
+        "tn": 422,
+        "falsePositiveRate": 0.0622
+      },
+      "scoreDropOrBaselineDetector": {
+        "tp": 17,
+        "fp": 36,
+        "fn": 33,
+        "precision": 0.3208,
+        "recall": 0.34,
+        "tn": 414,
+        "falsePositiveRate": 0.08
       }
     },
     {
@@ -85,6 +155,24 @@
         "recall": 0.52,
         "tn": 378,
         "falsePositiveRate": 0.16
+      },
+      "baselineDeviationDetector": {
+        "tp": 29,
+        "fp": 30,
+        "fn": 21,
+        "precision": 0.4915,
+        "recall": 0.58,
+        "tn": 420,
+        "falsePositiveRate": 0.0667
+      },
+      "scoreDropOrBaselineDetector": {
+        "tp": 30,
+        "fp": 46,
+        "fn": 20,
+        "precision": 0.3947,
+        "recall": 0.6,
+        "tn": 404,
+        "falsePositiveRate": 0.1022
       }
     },
     {
@@ -110,6 +198,24 @@
         "recall": 0.88,
         "tn": 382,
         "falsePositiveRate": 0.1511
+      },
+      "baselineDeviationDetector": {
+        "tp": 41,
+        "fp": 36,
+        "fn": 9,
+        "precision": 0.5325,
+        "recall": 0.82,
+        "tn": 414,
+        "falsePositiveRate": 0.08
+      },
+      "scoreDropOrBaselineDetector": {
+        "tp": 45,
+        "fp": 50,
+        "fn": 5,
+        "precision": 0.4737,
+        "recall": 0.9,
+        "tn": 400,
+        "falsePositiveRate": 0.1111
       }
     },
     {
@@ -135,6 +241,24 @@
         "recall": 0.98,
         "tn": 386,
         "falsePositiveRate": 0.1422
+      },
+      "baselineDeviationDetector": {
+        "tp": 48,
+        "fp": 40,
+        "fn": 2,
+        "precision": 0.5455,
+        "recall": 0.96,
+        "tn": 410,
+        "falsePositiveRate": 0.0889
+      },
+      "scoreDropOrBaselineDetector": {
+        "tp": 49,
+        "fp": 52,
+        "fn": 1,
+        "precision": 0.4851,
+        "recall": 0.98,
+        "tn": 398,
+        "falsePositiveRate": 0.1156
       }
     },
     {
@@ -160,6 +284,24 @@
         "recall": 1.0,
         "tn": 387,
         "falsePositiveRate": 0.14
+      },
+      "baselineDeviationDetector": {
+        "tp": 50,
+        "fp": 35,
+        "fn": 0,
+        "precision": 0.5882,
+        "recall": 1.0,
+        "tn": 415,
+        "falsePositiveRate": 0.0778
+      },
+      "scoreDropOrBaselineDetector": {
+        "tp": 50,
+        "fp": 47,
+        "fn": 0,
+        "precision": 0.5155,
+        "recall": 1.0,
+        "tn": 403,
+        "falsePositiveRate": 0.1044
       }
     }
   ],
@@ -177,6 +319,6 @@
     "precision": 0.3165,
     "recall": 0.752
   },
-  "wall_seconds": 66.6,
-  "generated_at_utc": "2026-12-18T16:31:01Z"
+  "wall_seconds": 102.1,
+  "generated_at_utc": "2026-12-18T17:30:15Z"
 }

@@ -160,6 +160,7 @@ def main():
         ("GET /goals/{orgGoal}/tree?depth=2", lambda r: ("GET", "/goals/%d/tree?depth=2" % seed["orgGoalId"], None), 100),
         ("GET /productivity/scores?userId=", lambda r: ("GET", "/productivity/scores?userId=%d" % r.randint(first, last), None), a.requests),
         ("GET /productivity/scores/{id}/trace", lambda r: ("GET", "/productivity/scores/%d/trace" % r.choice(pool_scores)[1], None), a.requests),
+        ("GET /productivity/scores/{id}/verify (recompute)", lambda r: ("GET", "/productivity/scores/%d/verify" % r.choice(pool_scores)[1], None), a.requests),
         ("GET /alerts?userId=", lambda r: ("GET", "/alerts?userId=%d" % r.randint(first, last), None), a.requests),
         ("GET /eoffice/work-items?assigneeId=", lambda r: ("GET", "/eoffice/work-items?assigneeId=%d" % r.randint(first, last), None), a.requests),
         ("POST /eoffice/events (50 new events)", lambda r: ("POST", "/eoffice/events", {"events": new_events(r)}), 100),
@@ -176,12 +177,10 @@ def main():
         print("measuring", name, flush=True)
         seq_results.append(measure(factory, name, mk, n, a.warmup if n >= 100 else 1, random.Random(a.seed)))
 
-    conc_defs = [
-        ("GET /goals?ownerId=&level=INDIVIDUAL", scenarios[1][1]),
-        ("GET /productivity/scores?userId=", scenarios[3][1]),
-        ("GET /productivity/scores/{id}/trace", scenarios[4][1]),
-        ("POST /eoffice/events (50 new events)", scenarios[7][1]),
-    ]
+    by_name = {n: mk for n, mk, _ in scenarios}
+    conc_defs = [(n, by_name[n]) for n in (
+        "GET /goals?ownerId=&level=INDIVIDUAL", "GET /productivity/scores?userId=", "GET /productivity/scores/{id}/trace",
+        "GET /productivity/scores/{id}/verify (recompute)", "POST /eoffice/events (50 new events)")]
     conc_results = []
     for name, mk in conc_defs:
         print("concurrent", name, flush=True)

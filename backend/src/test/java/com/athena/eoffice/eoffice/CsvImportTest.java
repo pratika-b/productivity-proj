@@ -107,4 +107,21 @@ class CsvImportTest extends ScoringFixture {
         assertEquals(1, strict.get("rowErrorCount").asInt());
         mvc.perform(post("/eoffice/import/csv").header("Authorization", token(employee())).contentType("text/csv").content(csv)).andExpect(status().isForbidden());
     }
+
+    /** Regression: these list endpoints were once removed by accident during a refactor and nothing noticed. */
+    @Test
+    void listAndMovementEndpointsExistAndEnforceAccess() throws Exception {
+        User a = employee(), b = employee();
+        file(a, Instant.parse("2026-06-02T08:00:00Z"), 24, true);
+        mvc.perform(authed(org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get("/eoffice/events?employeeId=" + a.getId()), a)).andExpect(status().isOk());
+        JsonNode items = data(mvc.perform(authed(org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get("/eoffice/work-items?assigneeId=" + a.getId()), a))
+                .andExpect(status().isOk()).andReturn());
+        assertEquals(1, items.size());
+        mvc.perform(authed(org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get("/eoffice/work-items?assigneeId=" + a.getId()), b)).andExpect(status().isForbidden());
+        long id = items.get(0).get("id").asLong();
+        JsonNode mv = data(mvc.perform(authed(org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get("/eoffice/work-items/" + id + "/movement"), a))
+                .andExpect(status().isOk()).andReturn());
+        assertEquals(1, mv.get("segments").size());
+        mvc.perform(authed(org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get("/eoffice/work-items/" + id + "/movement"), b)).andExpect(status().isForbidden());
+    }
 }

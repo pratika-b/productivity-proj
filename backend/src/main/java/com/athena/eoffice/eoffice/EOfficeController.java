@@ -59,6 +59,19 @@ public class EOfficeController {
         return pipeline.ingest(batch, currentUser.get().getId(), source);
     }
 
+    @GetMapping("/events")
+    public ApiResponse<List<EOfficeEvent>> listEvents(@RequestParam Long employeeId, @RequestParam(defaultValue = "50") int limit) {
+        User actor = currentUser.get();
+        requireOwnOrAdmin(actor, employeeId);
+        return ApiResponse.ok(events.findByEmployeeIdOrderByOccurredAtDesc(employeeId, PageRequest.of(0, Math.min(limit, 500))));
+    }
+
+    @GetMapping("/work-items")
+    public ApiResponse<List<WorkItem>> listWorkItems(@RequestParam Long assigneeId, @RequestParam(defaultValue = "50") int limit) {
+        requireOwnOrAdmin(currentUser.get(), assigneeId);
+        return ApiResponse.ok(workItems.findByAssigneeIdOrderByIdDesc(assigneeId, PageRequest.of(0, Math.min(limit, 500))));
+    }
+
     /** Replayed movement history of a file: who held it, when, for how long. Rebuilt from events, not from the work-item row. */
     @GetMapping("/work-items/{id}/movement")
     public ApiResponse<Map<String, Object>> movement(@PathVariable Long id) {

@@ -34,14 +34,18 @@ public class LateEventExperiment {
         Long adminId = users.findByEmail("admin@athena.dev").map(User::getId).orElse(null);
         long nEmployees = jdbc.queryForObject("select count(*) from users where employee_id like 'B%' and email like 'bench%'", Long.class);
         long totalScores = jdbc.queryForObject("select count(*) from productivity_scores", Long.class);
-        long nItems = jdbc.queryForObject("select count(*) from work_items", Long.class);
+        // only files received inside the scored period are eligible (later benchmark traffic such as latency-test files
+        // lies after the period and cannot affect those scores)
+        List<Long> candidates = jdbc.queryForList("select id from work_items where received_at >= ? and received_at < ? and assignee_id is not null order by id",
+                Long.class, java.sql.Timestamp.from(BenchSeeder.PERIOD_START), java.sql.Timestamp.from(BenchSeeder.PERIOD_END));
+        long nItems = candidates.size();
         List<Map<String, Object>> rounds = new ArrayList<>();
         int roundNo = 0;
         for (int batch : batchSizes) {
             roundNo++;
             // choose `batch` distinct files; each gets a late FORWARDED to another employee and a late NOTED
             Set<Long> pick = new LinkedHashSet<>();
-            while (pick.size() < batch && pick.size() < nItems) pick.add(1L + (long) (rnd.nextDouble() * nItems));
+            while (pick.size() < batch && pick.size() < nItems) pick.add(candidates.get(rnd.nextInt(candidates.size())));
             List<EOfficeEventDto> evs = new ArrayList<>();
             int k = 0;
             for (Long id : pick) {
@@ -101,7 +105,7 @@ public class LateEventExperiment {
         Map<String, Object> out = new LinkedHashMap<>();
         out.put("employees", nEmployees);
         out.put("scoresBefore", totalScores);
-        out.put("workItems", nItems);
+        out.put("eligibleWorkItems", nItems);
         out.put("seed", seed);
         out.put("rounds", rounds);
         return out;
