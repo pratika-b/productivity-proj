@@ -20,6 +20,7 @@ public class BenchController {
     private final BenchSeeder seeder;
     private final DetectionExperiment detection;
     private final LateEventExperiment lateEvents;
+    private final AttributionExperiment attribution;
 
     @PostMapping("/seed")
     public ApiResponse<Map<String, Object>> seed(@RequestParam int employees,
@@ -42,5 +43,14 @@ public class BenchController {
     public ApiResponse<Map<String, Object>> lateEvents(@RequestParam(defaultValue = "1,10,100,1000") List<Integer> batches,
                                                        @RequestParam(defaultValue = "1") long seed) {
         return ApiResponse.ok(lateEvents.run(batches, seed));
+    }
+
+    /** Dwell-time attribution error: replay vs current-assignee, against simulated ground truth. */
+    @PostMapping("/attribution")
+    public ApiResponse<Map<String, Object>> attribution(@RequestParam(defaultValue = "300") int employees,
+                                                        @RequestParam(defaultValue = "3000") int files,
+                                                        @RequestParam(defaultValue = "0.1,0.3,0.5") List<Double> forwardProbs,
+                                                        @RequestParam(defaultValue = "1") long seed) {
+        return ApiResponse.ok(attribution.run(employees, files, forwardProbs, seed));
     }
 }
