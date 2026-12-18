@@ -12,3 +12,6 @@ logging:
   level:
     root: WARN
     com.athena: INFO
+app:
+  audit:
+    checkpoint-interval-seconds: 0
