@@ -1,8 +1,8 @@
 # 📋 PROJECT CONTEXT — e-Office Productivity & Employee Engagement Platform
 
-> **Last Updated:** 2026-09-13  
-> **Last Updated By:** Antigravity AI  
-> **Status:** 🟢 Phase 1 complete — project foundation scaffolded  
+> **Last Updated:** 2026-12-18  
+> **Last Updated By:** Claude (branch `patent-hardening`)  
+> **Status:** 🟡 Backend feature set for goals, e-Office ingestion, scoring, alerts, audit and surveys implemented and tested; frontend still Phase-1 scaffold  
 > **Conversation ID:** `a9c6e97a-fcb5-4ad7-a3a7-9301b148e82c`
 
 ---
@@ -82,7 +82,10 @@ Athena/                          ← workspace root
 ├── .env.example                 ← Environment variable template
 ├── docs/
 │   ├── system-design.md         ← Full design document (canonical)
-│   └── api-collection.json      ← Postman/Insomnia collection
+│   ├── PATENT_NOTES.md          ← implemented vs not implemented
+│   └── evidence/                ← benchmark raw JSON + RESULTS.md
+├── scripts/                     ← benchmark drivers (run_benchmarks.sh, bench_*.py)
+├── docker-compose.prebuilt.yml  ← run a host-built jar when docker build can't reach Maven Central
 └── README.md
 ```
 
@@ -92,21 +95,21 @@ Athena/                          ← workspace root
 
 | # | Module | Status |
 |---|--------|--------|
-| 1 | Authentication | ⬜ Not started |
-| 2 | User & Role Management | ⬜ Not started |
-| 3 | Organization Hierarchy | ⬜ Not started |
-| 4 | Goal / OKR Management | ⬜ Not started |
-| 5 | Key Results | ⬜ Not started |
-| 6 | Task Management | ⬜ Not started |
-| 7 | Progress Tracking (Check-ins) | ⬜ Not started |
-| 8 | Productivity Calculation | ⬜ Not started |
-| 9 | Benchmarking | ⬜ Not started |
-| 10 | Employee Engagement (Surveys) | ⬜ Not started |
+| 1 | Authentication | 🟢 Complete (pre-existing) |
+| 2 | User & Role Management | ⬜ Not started (no user CRUD) |
+| 3 | Organization Hierarchy | 🟡 Departments/teams/assignment only |
+| 4 | Goal / OKR Management | 🟢 Complete |
+| 5 | Key Results | 🟢 Complete |
+| 6 | Task Management | 🟢 Complete |
+| 7 | Progress Tracking (Check-ins) | ⬜ Not started (no check-ins/snapshots) |
+| 8 | Productivity Calculation | 🟢 Complete |
+| 9 | Benchmarking | ⬜ Not started (see `bench/` for performance benchmarks, a different thing) |
+| 10 | Employee Engagement (Surveys) | 🟢 Complete (Likert only) |
 | 11 | Notifications | ⬜ Not started |
 | 12 | Analytics Dashboards | ⬜ Not started |
-| 13 | e-Office Integration Layer | ⬜ Not started |
+| 13 | e-Office Integration Layer | 🟡 Adapter interface + mock only |
 | 14 | Reports | ⬜ Not started |
-| 15 | Audit Logs | ⬜ Not started |
+| 15 | Audit Logs | 🟢 Complete (hash-chained) |
 
 **Module status key:** ⬜ Not started | 🟡 In progress | 🟢 Complete | 🔴 Blocked
 
@@ -118,25 +121,25 @@ Athena/                          ← workspace root
 |-------|-------------|--------|
 | **Phase 0** | System design & planning | 🟢 Complete |
 | **Phase 1** | Foundation — Docker, Spring Boot scaffold, Vite scaffold, DB schema | 🟢 Complete |
-| **Phase 2** | Core — Auth, User, Organization modules | ⬜ Not started |
-| **Phase 3** | OKR Engine — Goals, Key Results, Tasks | ⬜ Not started |
-| **Phase 4** | Tracking & Scoring — Check-ins, Productivity, Benchmarking | ⬜ Not started |
-| **Phase 5** | Engagement & Analytics — Surveys, Notifications, Dashboards, Reports | ⬜ Not started |
-| **Phase 6** | Integration & Audit — e-Office adapter, Audit logs | ⬜ Not started |
+| **Phase 2** | Core — Auth, User, Organization modules | 🟡 Auth + minimal organization done; user CRUD not started |
+| **Phase 3** | OKR Engine — Goals, Key Results, Tasks | 🟢 Complete (backend) |
+| **Phase 4** | Tracking & Scoring — Check-ins, Productivity, Benchmarking | 🟡 Productivity score + alerts done; check-ins, team benchmarking not started |
+| **Phase 5** | Engagement & Analytics — Surveys, Notifications, Dashboards, Reports | 🟡 Surveys done; notifications, dashboards, reports not started |
+| **Phase 6** | Integration & Audit — e-Office adapter, Audit logs | 🟢 Mock adapter + audit chain done; real API adapter not implemented |
 | **Phase 7** | Polish — Seed data, Swagger UI, Frontend pages, Demo | ⬜ Not started |
 
 ---
 
 ## ❓ Open Questions (must be resolved before implementation)
 
-> These decisions affect architecture. Do NOT implement until all are answered.
+> These decisions affect architecture. Q1 and Q3 were resolved implicitly by the `patent-hardening` work (see Decision column); Q2, Q4, Q5 remain open.
 
 | # | Question | Status | Decision |
 |---|----------|--------|----------|
-| Q1 | **Productivity cycle** — quarterly (Q1–Q4) or configurable (monthly/quarterly/half-yearly)? | ⬜ Unanswered | — |
+| Q1 | **Productivity cycle** — quarterly (Q1–Q4) or configurable (monthly/quarterly/half-yearly)? | 🟡 Decided in code | Scores are computed for any `[from, to)` period with a free-text cycle label |
 | Q2 | **Tailwind version** — v3 (stable) or v4 (latest, CSS-first config)? | ⬜ Unanswered | — |
-| Q3 | **e-Office mock data** — realistic NIC field names or simplified? | ⬜ Unanswered | — |
-| Q4 | **PDF reports** — required for MVP or CSV-only to reduce scope? | ⬜ Unanswered | — |
+| Q3 | **e-Office mock data** — realistic NIC field names or simplified? | 🟡 Decided in code | Simplified field names (`eventId, type, fileNumber, employeeCode, occurredAt…`); real NIC schema unknown |
+| Q4 | **PDF reports** — required for MVP or CSV-only to reduce scope? | ⬜ Unanswered | No reports implemented |
 | Q5 | **Email / SMTP** — real SMTP for password reset or console-log only for MVP? | ⬜ Unanswered | — |
 
 ---
@@ -170,25 +173,32 @@ Athena/                          ← workspace root
 
 ### Productivity Score Formula
 ```
-Score = (GoalCompletion × 0.35) + (TaskCompletion × 0.30) + (Timeliness × 0.20) + (CheckInConsistency × 0.15)
+Score = 0.40·GoalAchievement + 0.25·Timeliness + 0.20·Quality + 0.15·Workload      (each component 0–100)
 ```
-- Weights are ADMIN-configurable and stored in `score_configs`
-- Scores are fully transparent to each employee
-- Ranges: 85–100 Excellent | 70–84 Good | 50–69 Needs Improvement | 0–49 At Risk
+- Weights are ADMIN-configurable (`PUT /productivity/weights`), versioned in `score_weight_sets`, must sum to 1.0, and are renormalised over components that have data in the period (the applied weights are stored on each score)
+- GoalAchievement = mean progress of the employee's non-cancelled individual goals overlapping the period
+- Timeliness = share of items due in the period handled on time (disposed files, open overdue files, tasks)
+- Quality = share of disposed files noted ≥ 1 time and forwarded ≤ 3 times (a proxy — see `docs/PATENT_NOTES.md`)
+- Workload = 100 if open items ≤ capacity (default 15), else 100·capacity/open
+- Every score stores its four components and links to its source records (`score_sources`), exposed at `GET /productivity/scores/{id}/trace`
+- Bands (from the original design): 85–100 Excellent | 70–84 Good | 50–69 Needs Improvement | 0–49 At Risk — **not implemented in code**
+- This replaces the earlier 0.35/0.30/0.20/0.15 formula (goal/task/timeliness/check-in), which was never implemented
 
 ### Goal Cascade Rules
 - Every goal except Organization level must have a `parent_goal_id`
-- Level hierarchy strictly enforced: Org → Dept → Team → Individual
-- Progress rolls up automatically from KRs → Goals → Parent goals
+- Level hierarchy strictly enforced: Org → Dept → Team → Individual, and the parent must lie in the child's enclosing scope (same department / same team)
+- Progress is computed server-side and rolls up from KRs → Goals → Parent goals; cancelled goals drop out of roll-ups
+- Goals are never deleted: `POST /goals/{id}/cancel` (cascades to descendants)
 
 ### Engagement Score Privacy
-- `respondent_id` stored only for deduplication; never exposed in reports
-- Minimum 5 responses before results become visible (anti de-anonymization)
+- Responses are stored without any user reference (random submission id + department/team snapshot); a separate participation table enforces one response per user
+- Minimum 5 responses (surveys may raise, never lower) before any aggregate or count is shown; complementary suppression hides the smallest sibling when exactly one sibling is hidden
 - Scores normalized to 0–100 for dashboards
 
 ### e-Office Integration
 - Uses Adapter pattern: `EOfficeAdapter` interface with `MockEOfficeAdapter` (MVP) and `ApiEOfficeAdapter` (production)
-- Mock data ships as JSON in `backend/src/main/resources/mock/eoffice_sample.json`
+- Mock data ships as JSON in `backend/src/main/resources/mock/eoffice_sample.json`; `ApiEOfficeAdapter` is NOT implemented
+- Ingestion is idempotent on the source event id; events are linked to employee / work item / key result by an ordered rule engine (`link_rules`)
 
 ### Architecture Style
 - Modular monolith (not microservices) — appropriate for college project scale
@@ -203,7 +213,9 @@ Score = (GoalCompletion × 0.35) + (TaskCompletion × 0.30) + (Timeliness × 0.2
 | `CONTEXT.md` | This file — project state & handoff |
 | `docs/system-design.md` | Full design document (canonical reference) |
 | `backend/src/main/resources/application.yml` | Backend config |
-| `backend/src/main/resources/db/migration/` | Flyway SQL migrations |
+| `backend/src/main/resources/mock/eoffice_sample.json` | Mock e-Office feed fixture |
+| `docs/evidence/RESULTS.md` | Benchmark results (generated) |
+| *(no Flyway migrations exist; schema is Hibernate-managed)* | |
 | `frontend/src/api/axiosInstance.ts` | API client with JWT interceptors |
 | `frontend/src/auth/AuthContext.tsx` | Global auth state |
 | `docker-compose.yml` | Full-stack local run |
@@ -222,14 +234,15 @@ com.athena.eoffice
 ├── keyresult/     → Key Results
 ├── task/          → Tasks
 ├── progress/      → Check-ins, Snapshots
-├── productivity/  → Score calculation, Config
-├── benchmark/     → Aggregation, Comparison
+├── productivity/  → Score calculation, weights, traceability
+├── alert/         → Rule-based advisory alerts
+├── bench/         → Benchmark seeder + detection experiment (only when app.bench.enabled=true)
 ├── engagement/    → Surveys, Responses
 ├── notification/  → In-app notifications
 ├── dashboard/     → Role-based aggregated views
 ├── report/        → PDF/CSV export
-├── eoffice/       → e-Office integration adapter
-├── audit/         → Immutable event logs
+├── eoffice/       → Adapter interface, mock feed, idempotent ingestion, link rules, work items
+├── audit/         → Hash-chained audit log + verify
 └── common/        → DTOs, exceptions, utils
 ```
 
@@ -279,6 +292,26 @@ After each meaningful work session or checkpoint, update:
 ## 📝 Completed Work Log
 
 > Append entries here in reverse chronological order (newest first).
+
+---
+
+### 2026-12-18 — Patent-hardening backend features (branch `patent-hardening`)
+
+**Done by:** Claude  
+**Summary:**
+- Goals/OKRs with enclosing-scope cascade, key results, tasks, server-side progress roll-up, cancel-not-delete
+- e-Office adapter interface + mock feed; idempotent ingestion; rule-engine linking of events to employee / work item / key result
+- Productivity score 0.40/0.25/0.20/0.15 with configurable versioned weights, stored components, per-score source traceability
+- Rule-based explained advisory alerts
+- Hash-chained audit log with `GET /audit/verify`
+- Engagement surveys with primary + complementary small-group suppression
+- Benchmarks: 1,000 / 10,000-employee latency and injected-drop detection (synthetic data) → `docs/evidence/RESULTS.md`
+- Fixed: `@PreAuthorize` denials returned 500 instead of 403
+- New docs: `docs/PATENT_NOTES.md` (implemented vs not implemented, limitations)
+
+**Verified (actually run):** `mvn test` — 48 tests pass on H2; compose stack (Postgres 16 + backend via `docker-compose.prebuilt.yml`) started, mock sync idempotent, audit tamper detected on Postgres, benchmarks run at 1,000 and 10,000 employees.  
+**Not verified:** stock `backend/Dockerfile` build and frontend image (no Maven Central/npm from the build container); race tests on PostgreSQL.  
+**Open:** frontend pages for all new APIs; real e-Office adapter; migrations; check-ins; notifications/reports.
 
 ---
 
