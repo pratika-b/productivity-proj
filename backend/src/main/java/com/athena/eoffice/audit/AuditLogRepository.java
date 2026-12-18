@@ -7,4 +7,5 @@ import java.util.List;
 
 public interface AuditLogRepository extends JpaRepository<AuditLog, Long> {
     List<AuditLog> findBySeqGreaterThanOrderBySeqAsc(long seq, Pageable pageable);
+    java.util.Optional<AuditLog> findBySeq(long seq);
 }

@@ -1,0 +1,339 @@
+{
+  "employees": 300,
+  "filesPerScenario": 3000,
+  "seed": 1,
+  "results": [
+    {
+      "forwardProbability": 0.1,
+      "scenario": "clean",
+      "files": 3000,
+      "filesWithForwardsInTruth": 295,
+      "eventsDelivered": 6331,
+      "totalTrueDwellHours": 173656.0,
+      "currentAssignee": {
+        "l1ErrorShareOfDwell": 0.1179,
+        "meanAbsErrorHoursPerEmployee": 68.2,
+        "maxAbsErrorHours": 335.0,
+        "filesMisattributed": 295,
+        "filesMisattributedShare": 0.0983
+      },
+      "replay": {
+        "l1ErrorShareOfDwell": 0.0,
+        "meanAbsErrorHoursPerEmployee": 0.0,
+        "maxAbsErrorHours": 0.0,
+        "filesMisattributed": 0,
+        "filesMisattributedShare": 0.0
+      }
+    },
+    {
+      "forwardProbability": 0.1,
+      "scenario": "out_of_order",
+      "files": 3000,
+      "filesWithForwardsInTruth": 300,
+      "eventsDelivered": 6339,
+      "totalTrueDwellHours": 171370.0,
+      "currentAssignee": {
+        "l1ErrorShareOfDwell": 0.1282,
+        "meanAbsErrorHoursPerEmployee": 73.2,
+        "maxAbsErrorHours": 301.0,
+        "filesMisattributed": 300,
+        "filesMisattributedShare": 0.1
+      },
+      "replay": {
+        "l1ErrorShareOfDwell": 0.0,
+        "meanAbsErrorHoursPerEmployee": 0.0,
+        "maxAbsErrorHours": 0.0,
+        "filesMisattributed": 0,
+        "filesMisattributedShare": 0.0
+      }
+    },
+    {
+      "forwardProbability": 0.1,
+      "scenario": "drop_5pct_forwards",
+      "files": 3000,
+      "filesWithForwardsInTruth": 282,
+      "eventsDelivered": 6291,
+      "totalTrueDwellHours": 172462.0,
+      "currentAssignee": {
+        "l1ErrorShareOfDwell": 0.1053,
+        "meanAbsErrorHoursPerEmployee": 60.5,
+        "maxAbsErrorHours": 310.0,
+        "filesMisattributed": 282,
+        "filesMisattributedShare": 0.094
+      },
+      "replay": {
+        "l1ErrorShareOfDwell": 0.0121,
+        "meanAbsErrorHoursPerEmployee": 6.9,
+        "maxAbsErrorHours": 126.0,
+        "filesMisattributed": 20,
+        "filesMisattributedShare": 0.0067
+      }
+    },
+    {
+      "forwardProbability": 0.1,
+      "scenario": "drop_10pct_forwards",
+      "files": 3000,
+      "filesWithForwardsInTruth": 304,
+      "eventsDelivered": 6299,
+      "totalTrueDwellHours": 176625.0,
+      "currentAssignee": {
+        "l1ErrorShareOfDwell": 0.124,
+        "meanAbsErrorHoursPerEmployee": 73.0,
+        "maxAbsErrorHours": 357.0,
+        "filesMisattributed": 304,
+        "filesMisattributedShare": 0.1013
+      },
+      "replay": {
+        "l1ErrorShareOfDwell": 0.0185,
+        "meanAbsErrorHoursPerEmployee": 10.9,
+        "maxAbsErrorHours": 154.0,
+        "filesMisattributed": 30,
+        "filesMisattributedShare": 0.01
+      }
+    },
+    {
+      "forwardProbability": 0.1,
+      "scenario": "drop_20pct_forwards",
+      "files": 3000,
+      "filesWithForwardsInTruth": 312,
+      "eventsDelivered": 6284,
+      "totalTrueDwellHours": 172727.0,
+      "currentAssignee": {
+        "l1ErrorShareOfDwell": 0.1187,
+        "meanAbsErrorHoursPerEmployee": 68.3,
+        "maxAbsErrorHours": 301.0,
+        "filesMisattributed": 312,
+        "filesMisattributedShare": 0.104
+      },
+      "replay": {
+        "l1ErrorShareOfDwell": 0.0296,
+        "meanAbsErrorHoursPerEmployee": 17.1,
+        "maxAbsErrorHours": 147.0,
+        "filesMisattributed": 58,
+        "filesMisattributedShare": 0.0193
+      }
+    },
+    {
+      "forwardProbability": 0.3,
+      "scenario": "clean",
+      "files": 3000,
+      "filesWithForwardsInTruth": 885,
+      "eventsDelivered": 7274,
+      "totalTrueDwellHours": 224152.0,
+      "currentAssignee": {
+        "l1ErrorShareOfDwell": 0.2063,
+        "meanAbsErrorHoursPerEmployee": 154.1,
+        "maxAbsErrorHours": 703.0,
+        "filesMisattributed": 885,
+        "filesMisattributedShare": 0.295
+      },
+      "replay": {
+        "l1ErrorShareOfDwell": 0.0,
+        "meanAbsErrorHoursPerEmployee": 0.0,
+        "maxAbsErrorHours": 0.0,
+        "filesMisattributed": 0,
+        "filesMisattributedShare": 0.0
+      }
+    },
+    {
+      "forwardProbability": 0.3,
+      "scenario": "out_of_order",
+      "files": 3000,
+      "filesWithForwardsInTruth": 875,
+      "eventsDelivered": 7208,
+      "totalTrueDwellHours": 220914.0,
+      "currentAssignee": {
+        "l1ErrorShareOfDwell": 0.2176,
+        "meanAbsErrorHoursPerEmployee": 160.2,
+        "maxAbsErrorHours": 667.0,
+        "filesMisattributed": 875,
+        "filesMisattributedShare": 0.2917
+      },
+      "replay": {
+        "l1ErrorShareOfDwell": 0.0,
+        "meanAbsErrorHoursPerEmployee": 0.0,
+        "maxAbsErrorHours": 0.0,
+        "filesMisattributed": 0,
+        "filesMisattributedShare": 0.0
+      }
+    },
+    {
+      "forwardProbability": 0.3,
+      "scenario": "drop_5pct_forwards",
+      "files": 3000,
+      "filesWithForwardsInTruth": 885,
+      "eventsDelivered": 7210,
+      "totalTrueDwellHours": 220291.0,
+      "currentAssignee": {
+        "l1ErrorShareOfDwell": 0.2088,
+        "meanAbsErrorHoursPerEmployee": 153.4,
+        "maxAbsErrorHours": 840.0,
+        "filesMisattributed": 885,
+        "filesMisattributedShare": 0.295
+      },
+      "replay": {
+        "l1ErrorShareOfDwell": 0.0291,
+        "meanAbsErrorHoursPerEmployee": 21.3,
+        "maxAbsErrorHours": 219.0,
+        "filesMisattributed": 62,
+        "filesMisattributedShare": 0.0207
+      }
+    },
+    {
+      "forwardProbability": 0.3,
+      "scenario": "drop_10pct_forwards",
+      "files": 3000,
+      "filesWithForwardsInTruth": 886,
+      "eventsDelivered": 7121,
+      "totalTrueDwellHours": 221824.0,
+      "currentAssignee": {
+        "l1ErrorShareOfDwell": 0.2181,
+        "meanAbsErrorHoursPerEmployee": 161.2,
+        "maxAbsErrorHours": 639.0,
+        "filesMisattributed": 886,
+        "filesMisattributedShare": 0.2953
+      },
+      "replay": {
+        "l1ErrorShareOfDwell": 0.049,
+        "meanAbsErrorHoursPerEmployee": 36.3,
+        "maxAbsErrorHours": 176.0,
+        "filesMisattributed": 126,
+        "filesMisattributedShare": 0.042
+      }
+    },
+    {
+      "forwardProbability": 0.3,
+      "scenario": "drop_20pct_forwards",
+      "files": 3000,
+      "filesWithForwardsInTruth": 900,
+      "eventsDelivered": 7030,
+      "totalTrueDwellHours": 223678.0,
+      "currentAssignee": {
+        "l1ErrorShareOfDwell": 0.2007,
+        "meanAbsErrorHoursPerEmployee": 149.6,
+        "maxAbsErrorHours": 594.0,
+        "filesMisattributed": 900,
+        "filesMisattributedShare": 0.3
+      },
+      "replay": {
+        "l1ErrorShareOfDwell": 0.0658,
+        "meanAbsErrorHoursPerEmployee": 49.1,
+        "maxAbsErrorHours": 310.0,
+        "filesMisattributed": 208,
+        "filesMisattributedShare": 0.0693
+      }
+    },
+    {
+      "forwardProbability": 0.5,
+      "scenario": "clean",
+      "files": 3000,
+      "filesWithForwardsInTruth": 1495,
+      "eventsDelivered": 8774,
+      "totalTrueDwellHours": 301521.0,
+      "currentAssignee": {
+        "l1ErrorShareOfDwell": 0.2557,
+        "meanAbsErrorHoursPerEmployee": 257.0,
+        "maxAbsErrorHours": 947.0,
+        "filesMisattributed": 1495,
+        "filesMisattributedShare": 0.4983
+      },
+      "replay": {
+        "l1ErrorShareOfDwell": 0.0,
+        "meanAbsErrorHoursPerEmployee": 0.0,
+        "maxAbsErrorHours": 0.0,
+        "filesMisattributed": 0,
+        "filesMisattributedShare": 0.0
+      }
+    },
+    {
+      "forwardProbability": 0.5,
+      "scenario": "out_of_order",
+      "files": 3000,
+      "filesWithForwardsInTruth": 1525,
+      "eventsDelivered": 8894,
+      "totalTrueDwellHours": 306633.0,
+      "currentAssignee": {
+        "l1ErrorShareOfDwell": 0.2419,
+        "meanAbsErrorHoursPerEmployee": 247.2,
+        "maxAbsErrorHours": 980.0,
+        "filesMisattributed": 1525,
+        "filesMisattributedShare": 0.5083
+      },
+      "replay": {
+        "l1ErrorShareOfDwell": 0.0,
+        "meanAbsErrorHoursPerEmployee": 0.0,
+        "maxAbsErrorHours": 0.0,
+        "filesMisattributed": 0,
+        "filesMisattributedShare": 0.0
+      }
+    },
+    {
+      "forwardProbability": 0.5,
+      "scenario": "drop_5pct_forwards",
+      "files": 3000,
+      "filesWithForwardsInTruth": 1495,
+      "eventsDelivered": 8677,
+      "totalTrueDwellHours": 305538.0,
+      "currentAssignee": {
+        "l1ErrorShareOfDwell": 0.2619,
+        "meanAbsErrorHoursPerEmployee": 266.7,
+        "maxAbsErrorHours": 985.0,
+        "filesMisattributed": 1495,
+        "filesMisattributedShare": 0.4983
+      },
+      "replay": {
+        "l1ErrorShareOfDwell": 0.0346,
+        "meanAbsErrorHoursPerEmployee": 35.2,
+        "maxAbsErrorHours": 222.0,
+        "filesMisattributed": 128,
+        "filesMisattributedShare": 0.0427
+      }
+    },
+    {
+      "forwardProbability": 0.5,
+      "scenario": "drop_10pct_forwards",
+      "files": 3000,
+      "filesWithForwardsInTruth": 1511,
+      "eventsDelivered": 8454,
+      "totalTrueDwellHours": 297163.0,
+      "currentAssignee": {
+        "l1ErrorShareOfDwell": 0.2447,
+        "meanAbsErrorHoursPerEmployee": 242.4,
+        "maxAbsErrorHours": 1117.0,
+        "filesMisattributed": 1511,
+        "filesMisattributedShare": 0.5037
+      },
+      "replay": {
+        "l1ErrorShareOfDwell": 0.0655,
+        "meanAbsErrorHoursPerEmployee": 64.9,
+        "maxAbsErrorHours": 308.0,
+        "filesMisattributed": 278,
+        "filesMisattributedShare": 0.0927
+      }
+    },
+    {
+      "forwardProbability": 0.5,
+      "scenario": "drop_20pct_forwards",
+      "files": 3000,
+      "filesWithForwardsInTruth": 1523,
+      "eventsDelivered": 8276,
+      "totalTrueDwellHours": 299489.0,
+      "currentAssignee": {
+        "l1ErrorShareOfDwell": 0.2587,
+        "meanAbsErrorHoursPerEmployee": 258.3,
+        "maxAbsErrorHours": 1202.0,
+        "filesMisattributed": 1523,
+        "filesMisattributedShare": 0.5077
+      },
+      "replay": {
+        "l1ErrorShareOfDwell": 0.0918,
+        "meanAbsErrorHoursPerEmployee": 91.6,
+        "maxAbsErrorHours": 395.0,
+        "filesMisattributed": 474,
+        "filesMisattributedShare": 0.158
+      }
+    }
+  ],
+  "wall_seconds": 17.1,
+  "generated_at_utc": "2026-12-18T17:48:50Z"
+}

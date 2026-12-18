@@ -107,11 +107,13 @@ public class DetectionExperiment {
             Instant ls = bounds.get(periods - 1), le = bounds.get(periods);
             List<ProductivityScore> last = scores.findByUserIdInAndPeriodStartAndPeriodEnd(ids, ls, le);
             Map<Long, ProductivityScore> lastByScore = last.stream().collect(Collectors.toMap(ProductivityScore::getId, x -> x));
-            Set<Long> flaggedScoreDrop = new HashSet<>(), flaggedAny = new HashSet<>();
+            Set<Long> flaggedScoreDrop = new HashSet<>(), flaggedAny = new HashSet<>(), flaggedBaseline = new HashSet<>(), flaggedEither = new HashSet<>();
             for (Alert a : alerts.findByScoreIdIn(lastByScore.keySet())) {
                 Long uid = lastByScore.get(a.getScoreId()).getUserId();
                 if (a.getRuleCode().equals("SCORE_DROP")) flaggedScoreDrop.add(uid);
                 if (a.getRuleCode().equals("SCORE_DROP") || a.getRuleCode().startsWith("COMPONENT_DROP")) flaggedAny.add(uid);
+                if (a.getRuleCode().equals("BASELINE_DEVIATION")) flaggedBaseline.add(uid);
+                if (a.getRuleCode().equals("SCORE_DROP") || a.getRuleCode().equals("BASELINE_DEVIATION")) flaggedEither.add(uid);
             }
             // actual measured score change for context
             Map<Long, ProductivityScore> prevByUser = new HashMap<>();
@@ -132,6 +134,8 @@ public class DetectionExperiment {
             c.put("meanOverallScoreDropNotInjected", nc == 0 ? null : round(dropClean / nc));
             c.put("scoreDropDetector", confusion(ids, injected, flaggedScoreDrop));
             c.put("anyDropDetector", confusion(ids, injected, flaggedAny));
+            c.put("baselineDeviationDetector", confusion(ids, injected, flaggedBaseline));
+            c.put("scoreDropOrBaselineDetector", confusion(ids, injected, flaggedEither));
             cohorts.add(c);
         }
 
@@ -144,6 +148,17 @@ public class DetectionExperiment {
             pooledAny[0] += (int) b.get("tp"); pooledAny[1] += (int) b.get("fp"); pooledAny[2] += (int) b.get("fn");
         }
         Map<String, Object> out = new LinkedHashMap<>();
+        for (String det : List.of("scoreDropDetector", "anyDropDetector", "baselineDeviationDetector", "scoreDropOrBaselineDetector")) {
+            int tp = 0, fp = 0, fn = 0, tn = 0;
+            for (var c : cohorts) {
+                @SuppressWarnings("unchecked") Map<String, Object> a = (Map<String, Object>) c.get(det);
+                tp += (int) a.get("tp"); fp += (int) a.get("fp"); fn += (int) a.get("fn"); tn += (int) a.get("tn");
+            }
+            Map<String, Object> m = metrics(tp, fp, fn);
+            m.put("tn", tn);
+            m.put("falsePositiveRate", fp + tn == 0 ? null : round((double) fp / (fp + tn)));
+            out.put("pooled_" + det, m);
+        }
         out.put("seed", seed);
         out.put("cohortSize", cohortSize);
         out.put("periods", periods);

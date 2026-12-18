@@ -108,4 +108,42 @@ class AlertTest extends ScoringFixture {
         Alert o = alertsOf(u).stream().filter(x -> x.getRuleCode().equals(AlertService.OVERLOAD)).findFirst().orElseThrow();
         assertTrue(o.getExplanation().contains("37.5"), o.getExplanation());     // 100 * 15 / 40
     }
+
+    // ── per-employee baseline rule ──────────────────────────────────────
+
+    @Autowired AlertService alertService;
+
+    private ProductivityScore sc(int month, double overall) {
+        Instant from = Instant.parse("2026-01-01T00:00:00Z").atZone(java.time.ZoneOffset.UTC).plusMonths(month).toInstant();
+        return ProductivityScore.builder().id((long) month).userId(1L).periodStart(from)
+                .periodEnd(from.atZone(java.time.ZoneOffset.UTC).plusMonths(1).toInstant()).overall(overall).workload(100.0).build();
+    }
+
+    private List<ProductivityScore> hist(double... v) {
+        List<ProductivityScore> l = new java.util.ArrayList<>();
+        for (int i = 0; i < v.length; i++) l.add(sc(i, v[i]));
+        return l;
+    }
+
+    private boolean baseline(List<Alert> a) { return a.stream().anyMatch(x -> x.getRuleCode().equals("BASELINE_DEVIATION")); }
+
+    @Test
+    void baselineRuleFiresOnAFallBelowTheEmployeesOwnHistoryEvenWhenFixedThresholdsStaySilent() {
+        List<ProductivityScore> h = hist(90, 92, 88, 91, 89);      // mean 90, sd ~1.6 -> floored at 3.0
+        ProductivityScore cur = sc(5, 80);                          // -10: below the 15-point fixed threshold, z = 3.3
+        List<Alert> a = alertService.evaluate(cur, h.get(4), h);
+        assertTrue(baseline(a), a.toString());
+        assertFalse(a.stream().anyMatch(x -> x.getRuleCode().equals("SCORE_DROP")));
+        String why = a.stream().filter(x -> x.getRuleCode().equals("BASELINE_DEVIATION")).findFirst().orElseThrow().getExplanation();
+        assertTrue(why.contains("80.0") && why.contains("90.0") && why.contains("own average") && why.contains("Advisory only"), why);
+    }
+
+    @Test
+    void baselineRuleIsQuietForNormalVariationNeedsEnoughHistoryAndSuppressesSteadyLowScorers() {
+        List<ProductivityScore> noisy = hist(60, 75, 55, 80, 65);   // mean 67, sd ~10
+        assertFalse(baseline(alertService.evaluate(sc(5, 58), noisy.get(4), noisy)), "within this person's usual range");
+        assertFalse(baseline(alertService.evaluate(sc(2, 50), null, hist(90, 91))), "needs min history of 3");
+        List<ProductivityScore> steadyLow = hist(40, 41, 39, 40, 42);
+        assertFalse(baseline(alertService.evaluate(sc(5, 40), steadyLow.get(4), steadyLow)), "a steady low scorer is not a deviation");
+    }
 }

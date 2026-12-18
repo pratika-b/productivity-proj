@@ -1,4 +1,40 @@
 {
+  "pooled_scoreDropDetector": {
+    "tp": 180,
+    "fp": 142,
+    "fn": 70,
+    "precision": 0.559,
+    "recall": 0.72,
+    "tn": 2608,
+    "falsePositiveRate": 0.0516
+  },
+  "pooled_anyDropDetector": {
+    "tp": 209,
+    "fp": 408,
+    "fn": 41,
+    "precision": 0.3387,
+    "recall": 0.836,
+    "tn": 2342,
+    "falsePositiveRate": 0.1484
+  },
+  "pooled_baselineDeviationDetector": {
+    "tp": 199,
+    "fp": 205,
+    "fn": 51,
+    "precision": 0.4926,
+    "recall": 0.796,
+    "tn": 2545,
+    "falsePositiveRate": 0.0745
+  },
+  "pooled_scoreDropOrBaselineDetector": {
+    "tp": 210,
+    "fp": 265,
+    "fn": 40,
+    "precision": 0.4421,
+    "recall": 0.84,
+    "tn": 2485,
+    "falsePositiveRate": 0.0964
+  },
   "seed": 1,
   "cohortSize": 500,
   "periods": 6,
@@ -11,8 +47,8 @@
     0.5
   ],
   "thresholds": {
-    "componentDropPoints": 25.0,
-    "scoreDropPoints": 15.0
+    "scoreDropPoints": 15.0,
+    "componentDropPoints": 25.0
   },
   "cohorts": [
     {
@@ -35,6 +71,22 @@
         "precision": 0.0,
         "tn": 415,
         "falsePositiveRate": 0.17
+      },
+      "baselineDeviationDetector": {
+        "tp": 0,
+        "fp": 50,
+        "fn": 0,
+        "precision": 0.0,
+        "tn": 450,
+        "falsePositiveRate": 0.1
+      },
+      "scoreDropOrBaselineDetector": {
+        "tp": 0,
+        "fp": 68,
+        "fn": 0,
+        "precision": 0.0,
+        "tn": 432,
+        "falsePositiveRate": 0.136
       }
     },
     {
@@ -60,6 +112,24 @@
         "recall": 0.46,
         "tn": 383,
         "falsePositiveRate": 0.1489
+      },
+      "baselineDeviationDetector": {
+        "tp": 16,
+        "fp": 27,
+        "fn": 34,
+        "precision": 0.3721,
+        "recall": 0.32,
+        "tn": 423,
+        "falsePositiveRate": 0.06
+      },
+      "scoreDropOrBaselineDetector": {
+        "tp": 23,
+        "fp": 36,
+        "fn": 27,
+        "precision": 0.3898,
+        "recall": 0.46,
+        "tn": 414,
+        "falsePositiveRate": 0.08
       }
     },
     {
@@ -85,6 +155,24 @@
         "recall": 0.8,
         "tn": 393,
         "falsePositiveRate": 0.1267
+      },
+      "baselineDeviationDetector": {
+        "tp": 36,
+        "fp": 25,
+        "fn": 14,
+        "precision": 0.5902,
+        "recall": 0.72,
+        "tn": 425,
+        "falsePositiveRate": 0.0556
+      },
+      "scoreDropOrBaselineDetector": {
+        "tp": 39,
+        "fp": 34,
+        "fn": 11,
+        "precision": 0.5342,
+        "recall": 0.78,
+        "tn": 416,
+        "falsePositiveRate": 0.0756
       }
     },
     {
@@ -110,6 +198,24 @@
         "recall": 0.92,
         "tn": 387,
         "falsePositiveRate": 0.14
+      },
+      "baselineDeviationDetector": {
+        "tp": 48,
+        "fp": 40,
+        "fn": 2,
+        "precision": 0.5455,
+        "recall": 0.96,
+        "tn": 410,
+        "falsePositiveRate": 0.0889
+      },
+      "scoreDropOrBaselineDetector": {
+        "tp": 49,
+        "fp": 48,
+        "fn": 1,
+        "precision": 0.5052,
+        "recall": 0.98,
+        "tn": 402,
+        "falsePositiveRate": 0.1067
       }
     },
     {
@@ -135,6 +241,24 @@
         "recall": 1.0,
         "tn": 385,
         "falsePositiveRate": 0.1444
+      },
+      "baselineDeviationDetector": {
+        "tp": 49,
+        "fp": 27,
+        "fn": 1,
+        "precision": 0.6447,
+        "recall": 0.98,
+        "tn": 423,
+        "falsePositiveRate": 0.06
+      },
+      "scoreDropOrBaselineDetector": {
+        "tp": 49,
+        "fp": 36,
+        "fn": 1,
+        "precision": 0.5765,
+        "recall": 0.98,
+        "tn": 414,
+        "falsePositiveRate": 0.08
       }
     },
     {
@@ -160,6 +284,24 @@
         "recall": 1.0,
         "tn": 379,
         "falsePositiveRate": 0.1578
+      },
+      "baselineDeviationDetector": {
+        "tp": 50,
+        "fp": 36,
+        "fn": 0,
+        "precision": 0.5814,
+        "recall": 1.0,
+        "tn": 414,
+        "falsePositiveRate": 0.08
+      },
+      "scoreDropOrBaselineDetector": {
+        "tp": 50,
+        "fp": 43,
+        "fn": 0,
+        "precision": 0.5376,
+        "recall": 1.0,
+        "tn": 407,
+        "falsePositiveRate": 0.0956
       }
     }
   ],
@@ -177,6 +319,6 @@
     "precision": 0.3387,
     "recall": 0.836
   },
-  "wall_seconds": 68.1,
-  "generated_at_utc": "2026-12-18T16:29:54Z"
+  "wall_seconds": 94.1,
+  "generated_at_utc": "2026-12-18T17:45:19Z"
 }

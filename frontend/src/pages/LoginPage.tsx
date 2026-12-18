@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { Eye, EyeOff, Zap, AlertCircle } from 'lucide-react';
 import { useAuth } from '../hooks/useAuth';
-import { Button, Input } from '../components/ui';
+import { Button } from '../components/ui';
 import axios from 'axios';
 
 /**

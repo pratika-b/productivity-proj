@@ -18,7 +18,9 @@ for N in ${BENCH_SIZES:-1000 10000}; do
   python3 scripts/bench_latency.py --employees "$N"
   if [ "$N" = "$(echo ${BENCH_SIZES:-1000 10000} | awk '{print $1}')" ]; then
     python3 scripts/bench_detection.py
+    python3 scripts/bench_round2.py --attribution
   fi
 done
 $COMPOSE down -v
+bash scripts/run_late_events.sh      # fresh stack per size
 python3 scripts/render_evidence.py

@@ -3,7 +3,7 @@
 > Engineering inventory only. This is **not legal advice**, and no prior-art search has been performed. "Implemented" means
 > code exists and the stated checks passed in the environment where they were run; it does not mean novel or patentable.
 
-Branch `patent-hardening`. Backend tests: 48 passing (`mvn test`, H2 in PostgreSQL mode). Compose stack (Postgres 16) was run with
+Branch `patent-hardening` (round 1) and `patent-hardening-2` (round 2, below). Round-1 backend tests: 48 passing (`mvn test`, H2 in PostgreSQL mode). Compose stack (Postgres 16) was run with
 `docker-compose.prebuilt.yml`; benchmarks in [evidence/RESULTS.md](./evidence/RESULTS.md) were produced at commit `497f664` plus the benchmark
 scripts/compose edits committed straight afterwards (no backend source changes between the run and the final tests).
 
@@ -54,3 +54,32 @@ Also fixed while testing: `AccessDeniedException` from `@PreAuthorize` was retur
 - Everything is synthetic; real e-Office behaviour is unknown, so detection precision/recall on real data is **unknown**.
 - Latency came from one machine (4 CPUs, 16 GB) with client, backend and database all local, SQL logging off, pool size 5. It is not a capacity claim.
 - Benchmark users/goals/KRs are written directly through repositories (not via HTTP) for seeding speed; events, scores and survey responses use the production code paths.
+
+# Round 2 — e-Office-specific technical effects (branch `patent-hardening-2`)
+
+Backend tests: **79 passing** (`mvn test`, H2). Frontend: `npm ci && npm run build` succeeds. Benchmarks and the DB-hardening demo were run on
+Postgres 16 via compose (prebuilt jar); numbers are in [evidence/RESULTS.md](./evidence/RESULTS.md) and quoted here only from those runs.
+
+| # | Item | Status | What exists / what was measured |
+|---|---|---|---|
+| 1 | Replay-based attribution | Implemented | `MovementReplay` (pure, order-independent), dwell-weighted timeliness and holder-at-period-end workload in `ScoreCalculator`. Experiment vs the current-assignee method with simulated ground truth (RESULTS §4). **Replay is exact under a complete log by construction** (error 0); current-assignee error share of dwell was 0.118 / 0.206 / 0.256 at forward probability 0.1 / 0.3 / 0.5 on the clean log. With 20% of FORWARDED events dropped replay error was 0.030 / 0.066 / 0.092 (still lower than the baseline in every row, but no longer zero). Quality stays disposer-based. |
+| 2 | Verifiable recomputation | Implemented | `ScoreCalculator.calculate` is a pure function; scores store rule-set version, ingest cutoff, inputs/events/result hashes; `GET /productivity/scores/{id}/verify`. Tests detect: modified event, deleted event, back-dated inserted event, edited score row (also with a re-forged result hash), edited weight row, edited rule snapshot; late events give `VERIFIED_STALE`. Limits: goal progress and tasks are mutable, so they are verified only against the stored snapshot (hash-covered), not against history; an attacker who can rewrite *all* of event log, score row, hashes and snapshot consistently is not detected by this alone (anchor via audit checkpoints). A tiny race exists where an event committed after the cutoff but stamped earlier would show as a back-dated insert. |
+| 3 | Bitemporal + incremental rescoring | Implemented | `occurredAt` / `ingestedAt` (ms); replay ignores arrival order (tests incl. one-by-one reversed delivery); `rescoreAffected` recomputes only employees involved in touched files for periods ending after the earliest touched valid time. Test: incremental == full recompute, untouched scores keep their `computed_at`. Benchmark (fresh stack, cumulative rounds, single run each): at 10,000 employees, 20 late events recomputed 20 of 10,004 scores in 41.0 ms vs 7,595.5 ms for a full recompute; 2,000 late events touched 1,826 scores, 1,530.3 vs 7,344.2 ms; at 1,000 employees 2,000 late events gave 827.9 vs 860.8 ms (no gain). Mismatches between incremental and full: 0 in all 8 rounds. |
+| 4 | Audit checkpoints + DB revoke | Implemented (Postgres part run by script) | Ed25519-signed (seq, head) checkpoints, export bundle, verify against stored or external bundle, scheduler + jsonl export. Tests: a chain rewritten with every hash and the head recomputed **passes `/audit/verify` but fails against the checkpoint**; tail truncation likewise; forged checkpoint rows fail signature. `docker/hardening/harden.sql` + `docker-compose.hardened.yml`: on Postgres the app role got `permission denied` for UPDATE/DELETE/TRUNCATE on audit_logs, audit_checkpoints, eoffice_events, rule_set_versions, score_weight_sets (8/8 attempts) while the app kept ingesting, scoring and checkpointing (`docs/evidence/db-hardening.txt`). Limits: the app holds the signing key (compromise of the app host defeats signing); the owner/superuser can disable the trigger (shown in the transcript) — the defence there is checkpoints stored off-box, which the operator must actually do; `audit_chain_head` and `productivity_scores` must stay writable; default key is ephemeral if no key file is configured. |
+| 5 | Per-employee baseline alert | Implemented, **mixed result** | `BASELINE_DEVIATION` (z ≥ 2 vs own mean of ≤ 6 prior periods, sd floor 3, parameters fixed before evaluation). Same cohorts as fixed thresholds, 3 seeds pooled: at injected drop 0.10 recall 0.327 vs SCORE_DROP 0.240; at 0.20 0.673 vs 0.487; at 0.30 0.88 vs 0.78. But precision is lower (0.380 vs 0.409 at 0.10; 0.555 vs 0.603 at 0.30) and the control false-positive rate is higher (0.093 vs 0.057). It trades false positives for recall; it did **not** dominate the fixed rule. The 3-seed SCORE_DROP numbers reproduced round 1 exactly after the scoring refactor. |
+| 6 | CSV importer | Implemented, **format assumed** | `docs/EOFFICE_CSV_FORMAT.md`; tests on a sample, row errors with line numbers, BOM/CRLF/quotes, idempotent re-import, dry run/strict. Run against Postgres with the bundled demo users (11 rows accepted, 2 scores rescored). Not checked against any real e-Office export. |
+| 7 | Provenance page | Implemented | `ProvenancePage` (score → components → contributing events, recompute & verify, who held the file). Screenshot of a run against the Postgres stack: `docs/evidence/provenance-page.png`. No frontend tests. |
+
+## Round-2 gaps and honest caveats
+- Attribution and detection numbers are from simulators whose parameters (forward rate, hold times, noise) are assumptions; real e-Office behaviour is unknown.
+- Replay assumes an e-Office FORWARDED event moves custody to its target and the first DISPOSED ends it; real semantics (returns, parallel marking, re-opened files) are not modelled.
+- Quality, goal-achievement snapshot and workload-as-count limits from round 1 still apply.
+- Late-event timings are single runs on one machine. Latency at 1k/10k was re-measured on the new code (RESULTS §1); the new `verify` endpoint p50 was 9.13 ms (1k) and 8.12 ms (10k).
+- No migrations: new columns/tables come from Hibernate `ddl-auto: update`; the hardened phase-2 deployment runs with `ddl-auto: none` so the schema must exist first.
+- The stock Dockerfiles and Postgres race tests remain unverified.
+
+## Bugs found and fixed along the way
+- A refactor accidentally removed `GET /eoffice/events` and `/eoffice/work-items`; tests did not cover them, the latency benchmark returned 404 and exposed it. Restored with a regression test; evidence was regenerated afterwards.
+- CORS preflight to authenticated endpoints returned 401 (pre-existing: CorsFilter was not inside the security chain), which blocked any SPA call; fixed with `.cors(...)` and a test (red state observed with curl before the fix).
+- `npm run build` failed on an unused import in `LoginPage.tsx`; removed.
+- The app shell has no `AuthProvider`, so the provenance page gets the default user from `/auth/me`.

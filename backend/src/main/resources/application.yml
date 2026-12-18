@@ -76,6 +76,18 @@ app:
     component-drop-points: 25.0                     # COMPONENT_DROP fires when a component falls by >= this
     low-score: 50.0                                 # LOW_SCORE fires below this overall score
     overload-below: 60.0                            # OVERLOAD fires when workload component is below this
+    baseline:                                       # BASELINE_DEVIATION: compare with the employee's OWN history (fixed a priori, not tuned)
+      min-history: 3                                # earlier periods required before the rule can fire
+      max-history: 6                                # most recent earlier periods used as the baseline
+      z: 2.0                                        # fires when overall is >= z standard deviations below the personal mean
+      sd-floor-points: 3.0                          # sd is floored at this many points
+  scoring:
+    rescore-on-ingest: true                         # after ingesting events, recompute only the scores they can affect
+  audit:
+    key-file: ${AUDIT_SIGNING_KEY_FILE:}            # Ed25519 key for signed head checkpoints (generated on first start if absent)
+    signing-key: ${AUDIT_SIGNING_KEY:}              # alternative: "<b64 pkcs8>:<b64 x509>" from a secret store
+    checkpoint-interval-seconds: ${AUDIT_CHECKPOINT_INTERVAL_SECONDS:3600}   # 0 disables the scheduler
+    export-dir: ${AUDIT_EXPORT_DIR:}                # also append each checkpoint to <dir>/audit-checkpoints.jsonl (ship it off-box)
   engagement:
     min-group-size: 5                               # floor for small-group suppression (surveys may raise, never lower)
   eoffice:

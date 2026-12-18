@@ -37,6 +37,7 @@ public class EOfficeController {
     private final KeyResultRepository keyResults;
     private final AuditService audit;
     private final CurrentUser currentUser;
+    private final IngestPipeline pipeline;
 
     /** Pull from the configured adapter (idempotent: re-running never double counts). */
     @PostMapping("/sync")
@@ -44,15 +45,18 @@ public class EOfficeController {
     public ApiResponse<Object> sync(@RequestParam(required = false) Instant since,
                                     @RequestParam(defaultValue = "5000") int limit) {
         var fetched = adapter.fetchEvents(since, Math.min(limit, IngestionService.MAX_BATCH));
-        var result = ingestion.ingest(fetched, currentUser.get().getId(), "adapter:" + adapter.name());
-        return ApiResponse.ok("Sync complete (" + adapter.name() + ")", result);
+        return ApiResponse.ok("Sync complete (" + adapter.name() + ")", ingestAndRescore(fetched, "adapter:" + adapter.name()));
     }
 
     /** Push events directly (webhook-style). Same idempotent pipeline as {@link #sync}. */
     @PostMapping("/events")
     @PreAuthorize("hasRole('ADMIN')")
-    public ApiResponse<IngestionService.IngestResult> push(@RequestBody EventsRequest req) {
-        return ApiResponse.ok(ingestion.ingest(req.events(), currentUser.get().getId(), "push"));
+    public ApiResponse<Map<String, Object>> push(@RequestBody EventsRequest req) {
+        return ApiResponse.ok(ingestAndRescore(req.events(), "push"));
+    }
+
+    Map<String, Object> ingestAndRescore(List<EOfficeEventDto> batch, String source) {
+        return pipeline.ingest(batch, currentUser.get().getId(), source);
     }
 
     @GetMapping("/events")
@@ -66,6 +70,30 @@ public class EOfficeController {
     public ApiResponse<List<WorkItem>> listWorkItems(@RequestParam Long assigneeId, @RequestParam(defaultValue = "50") int limit) {
         requireOwnOrAdmin(currentUser.get(), assigneeId);
         return ApiResponse.ok(workItems.findByAssigneeIdOrderByIdDesc(assigneeId, PageRequest.of(0, Math.min(limit, 500))));
+    }
+
+    /** Replayed movement history of a file: who held it, when, for how long. Rebuilt from events, not from the work-item row. */
+    @GetMapping("/work-items/{id}/movement")
+    public ApiResponse<Map<String, Object>> movement(@PathVariable Long id) {
+        WorkItem wi = workItems.findById(id).orElseThrow(() -> new com.athena.eoffice.common.exception.ResourceNotFoundException("Work item " + id + " not found"));
+        List<EOfficeEvent> evs = events.findByWorkItemIdOrderByOccurredAtAscIdAsc(id);
+        User actor = currentUser.get();
+        boolean involved = evs.stream().anyMatch(e -> actor.getId().equals(e.getEmployeeId()) || actor.getId().equals(e.getTargetEmployeeId()));
+        if (!involved) requireOwnOrAdmin(actor, -1L);
+        var m = com.athena.eoffice.eoffice.replay.MovementReplay.replay(evs.stream().map(com.athena.eoffice.productivity.ScoreService::toEv).toList());
+        List<Map<String, Object>> segs = new java.util.ArrayList<>();
+        for (var sg : m.segments()) {
+            Map<String, Object> row = new java.util.LinkedHashMap<>();
+            row.put("employeeId", sg.employeeId()); row.put("from", sg.from()); row.put("to", sg.to());
+            row.put("hours", sg.hours(m.disposedAt() != null ? m.disposedAt() : java.time.Instant.now()));
+            segs.add(row);
+        }
+        Map<String, Object> out = new java.util.LinkedHashMap<>();
+        out.put("workItemId", id); out.put("fileNumber", wi.getFileNumber());
+        out.put("currentAssigneeId", wi.getAssigneeId());
+        out.put("receivedAt", m.receivedAt()); out.put("disposedAt", m.disposedAt()); out.put("disposedBy", m.disposedBy());
+        out.put("segments", segs); out.put("events", evs);
+        return ApiResponse.ok(out);
     }
 
     @PostMapping("/rules")

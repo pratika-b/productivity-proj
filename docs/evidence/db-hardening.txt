@@ -1,0 +1,81 @@
+run at (UTC): 2026-12-18T17:54:56Z; git 9f7f970
+Docker version 29.9.3, build 5457199
+
+=== Phase 1: owner role creates the schema (ddl-auto=update) ===
+sync mock feed:
+{"success":true,"message":"Sync complete (mock)","data":{"received":11,"accepted":9,"duplicates":2,"rejected":0,"fullyLinked":0,"partiallyLinked":1,"unlinked":8,"errors":[],"rescore":{"touchedFiles":4,"affectedEmployees":1,"scoresRecomputed":0,"millis":12}},"timestamp":"2026-12-18T17:55:16.293100879
+compute scores:
+{"success":true,"data":{"scoresComputed":4,"alertsRaised":0,"weightSetId":1,"millis":139},"timestamp":"2026-12-18T17:55:16.478467527Z"}
+
+=== Apply docker/hardening/harden.sql as the owner ===
+CREATE FUNCTION
+psql:<stdin>:48: NOTICE:  trigger "audit_logs_append_only" for relation "audit_logs" does not exist, skipping
+psql:<stdin>:48: NOTICE:  trigger "audit_logs_no_truncate" for relation "audit_logs" does not exist, skipping
+psql:<stdin>:48: NOTICE:  trigger "audit_checkpoints_append_only" for relation "audit_checkpoints" does not exist, skipping
+psql:<stdin>:48: NOTICE:  trigger "audit_checkpoints_no_truncate" for relation "audit_checkpoints" does not exist, skipping
+psql:<stdin>:48: NOTICE:  trigger "eoffice_events_append_only" for relation "eoffice_events" does not exist, skipping
+psql:<stdin>:48: NOTICE:  trigger "eoffice_events_no_truncate" for relation "eoffice_events" does not exist, skipping
+psql:<stdin>:48: NOTICE:  trigger "rule_set_versions_append_only" for relation "rule_set_versions" does not exist, skipping
+psql:<stdin>:48: NOTICE:  trigger "rule_set_versions_no_truncate" for relation "rule_set_versions" does not exist, skipping
+psql:<stdin>:48: NOTICE:  trigger "score_weight_sets_append_only" for relation "score_weight_sets" does not exist, skipping
+psql:<stdin>:48: NOTICE:  trigger "score_weight_sets_no_truncate" for relation "score_weight_sets" does not exist, skipping
+DO
+
+=== Phase 2: backend restarted as the non-owner role athena_app (ddl-auto=none) ===
+whoami (from the database):
+ current_user | superuser 
+--------------+-----------
+ athena_app   | f
+(1 row)
+
+application keeps working: push 3 new events, recompute, checkpoint, verify chain
+{"success":true,"data":{"received":3,"accepted":3,"duplicates":0,"rejected":0,"fullyLinked":0,"partiallyLinked":0,"unlinked":3,"errors":[],"rescore":{"touchedFiles":1,"affectedEmployees":0,"scoresRecomputed":0,"millis":0}},"timestamp":"2026-12-18T17:55:30.999841069Z"}
+{"success":true,"data":{"scoresComputed":4,"alertsRaised":1,"weightSetId":1,"millis":149},"timestamp":"2026-12-18T17:55:31.192518520Z"}
+{"success":true,"data":{"seq":9,"headHash":"e5ca0cceda8d924e02d92e02a3370022d55fee398102ec734b3ac1186d44e3f8","createdAt":"2026-12-18T17:55:31.230Z","keyId":"838efd6433f890a7","signature":"uKLJFxX9t0arpmauJMMRSeyCj65ZznTy4sIhnkBAOjEuHK7OThzeQsIwmWN8pwVp5EW06JH7SiaENKeGaWDwDQ=="},"timestamp":"2026-12-18T17:55:31.253460353Z"}
+audit verify:
+{"success":true,"data":{"valid":true,"entriesChecked":9,"headSeq":9,"headHash":"e5ca0cceda8d924e02d92e02a3370022d55fee398102ec734b3ac1186d44e3f8"},"timestamp":"2026-12-18T17:55:31.321152402Z"}
+
+=== As athena_app: tampering attempts on append-only tables ===
+> UPDATE audit_logs SET details='{}' WHERE seq=1
+ERROR:  permission denied for table audit_logs
+> DELETE FROM audit_logs WHERE seq=1
+ERROR:  permission denied for table audit_logs
+> TRUNCATE audit_logs
+ERROR:  permission denied for table audit_logs
+> UPDATE audit_checkpoints SET head_hash='x'
+ERROR:  permission denied for table audit_checkpoints
+> UPDATE eoffice_events SET occurred_at = occurred_at - interval '1 day'
+ERROR:  permission denied for table eoffice_events
+> DELETE FROM eoffice_events
+ERROR:  permission denied for table eoffice_events
+> UPDATE rule_set_versions SET rules_json='[]'
+ERROR:  permission denied for table rule_set_versions
+> UPDATE score_weight_sets SET w_goal=0.9
+ERROR:  permission denied for table score_weight_sets
+> reads and inserts still work:
+ audit_rows 
+------------
+          9
+(1 row)
+
+UPDATE 1
+
+=== As athena_app: scores are NOT append-only (they are recomputed); tampering is caught by recomputation instead ===
+score id 1, verify before:
+VERIFIED []
+UPDATE 1
+verify after the UPDATE:
+TAMPERED ['SCORE_ROW_ALTERED']
+
+=== As the OWNER (athena): the trigger blocks UPDATE, but the owner can disable it (documented limit) ===
+ERROR:  table audit_logs is append-only (UPDATE blocked)
+CONTEXT:  PL/pgSQL function athena_forbid_mutation() line 3 at RAISE
+ALTER TABLE
+UPDATE 1
+audit verify after the owner's forgery:
+{"success":true,"data":{"valid":false,"entriesChecked":0,"headSeq":9,"headHash":"e5ca0cceda8d924e02d92e02a3370022d55fee398102ec734b3ac1186d44e3f8","firstInvalidSeq":1,"reason":"stored hash does not match recomputed hash (row altered)"},"timestamp":"2026-12-18T17:55:33.050285936Z"}
+checkpoint verification after the (un-rehashed) forgery:
+{"success":true,"data":{"ok":false,"checkpointsChecked":1,"internalChainValid":false,"findings":[{"code":"CHAIN_INTERNALLY_INVALID","seq":1,"detail":"stored hash does not match recomputed hash (row altered)"}]},"timestamp":"2026-12-18T17:55:33.104174774Z"}
+
+=== teardown ===
+done

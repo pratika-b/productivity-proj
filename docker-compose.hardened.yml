@@ -1,0 +1,21 @@
+# ============================================================
+# Second phase of the hardened deployment: run the backend as the NON-owner role `athena_app`
+# created by docker/hardening/harden.sql, with schema changes disabled.
+#
+#   docker compose up -d db backend                 # phase 1: owner role creates the schema
+#   docker exec -i athena-db psql -U athena -d athena_dev -v app_password=athena_app_password -f - < docker/hardening/harden.sql
+#   docker compose -f docker-compose.yml -f docker-compose.hardened.yml up -d --force-recreate backend    # phase 2
+#
+# (add -f docker-compose.prebuilt.yml where `docker build` cannot reach Maven Central). scripts/verify_db_hardening.sh does all of it.
+# ============================================================
+services:
+  backend:
+    environment:
+      DB_USERNAME: athena_app
+      DB_PASSWORD: ${APP_DB_PASSWORD:-athena_app_password}
+      SPRING_JPA_HIBERNATE_DDL_AUTO: none
+      AUDIT_SIGNING_KEY_FILE: /keys/audit-signing.key
+    volumes:
+      - audit_keys:/keys
+volumes:
+  audit_keys: {}
