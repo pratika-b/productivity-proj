@@ -12,6 +12,7 @@ import {
   Building2,
   Settings,
   ChevronRight,
+  GitCommitVertical,
   Zap,
 } from 'lucide-react';
 
@@ -47,6 +48,7 @@ const NAV_GROUPS: NavGroup[] = [
     groupLabel: 'Performance',
     items: [
       { label: 'My Productivity', to: '/productivity/me',  icon: <TrendingUp className="h-4 w-4" /> },
+      { label: 'Score provenance', to: '/productivity/provenance', icon: <GitCommitVertical className="h-4 w-4" /> },
       { label: 'Benchmarks',      to: '/benchmarks',       icon: <BarChart3 className="h-4 w-4" /> },
     ],
   },

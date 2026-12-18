@@ -5,6 +5,7 @@ import DashboardPage   from './pages/DashboardPage';
 import GoalsPage       from './pages/GoalsPage';
 import TasksPage       from './pages/TasksPage';
 import ProductivityPage from './pages/ProductivityPage';
+import ProvenancePage from './pages/ProvenancePage';
 
 // ── TanStack Query client ─────────────────────────────────────────────
 const queryClient = new QueryClient({
@@ -42,6 +43,7 @@ export default function App() {
             <Route path="tasks"         element={<TasksPage />} />
             <Route path="checkins"      element={<PlaceholderPage title="Check-ins" phase="Phase 4" />} />
             <Route path="productivity/me"  element={<ProductivityPage />} />
+            <Route path="productivity/provenance" element={<ProvenancePage />} />
             <Route path="productivity/team" element={<PlaceholderPage title="Team Productivity" phase="Phase 4" />} />
             <Route path="benchmarks"    element={<PlaceholderPage title="Benchmarks" phase="Phase 4" />} />
             <Route path="surveys"       element={<PlaceholderPage title="Surveys" phase="Phase 5" />} />
