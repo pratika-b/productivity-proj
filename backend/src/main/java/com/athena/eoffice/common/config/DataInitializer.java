@@ -36,6 +36,7 @@ public class DataInitializer {
     private static final String DEFAULT_PASSWORD = "Admin@123";
 
     @Bean
+    @org.springframework.core.annotation.Order(1)
     CommandLineRunner seedUsers(UserRepository userRepository, PasswordEncoder passwordEncoder) {
         return args -> {
             seedUser(userRepository, passwordEncoder,
