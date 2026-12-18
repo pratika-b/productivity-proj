@@ -30,7 +30,6 @@ services:
       - "5433:5432"
     volumes:
       - postgres_data:/var/lib/postgresql/data
-      - ./backend/src/main/resources/db/init:/docker-entrypoint-initdb.d:ro
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U ${DB_USERNAME:-athena} -d ${DB_NAME:-athena_dev}"]
       interval: 10s
@@ -51,7 +50,6 @@ services:
       db:
         condition: service_healthy
     environment:
-      SPRING_PROFILES_ACTIVE: dev
       DB_HOST:                db
       DB_PORT:                5432
       DB_NAME:                ${DB_NAME:-athena_dev}
@@ -59,6 +57,12 @@ services:
       DB_PASSWORD:            ${DB_PASSWORD:-athena_dev_password}
       APP_BASE_URL:           ${APP_BASE_URL:-http://localhost:8080}
       CORS_ALLOWED_ORIGINS:   ${CORS_ALLOWED_ORIGINS:-http://localhost:5173}
+      JWT_SECRET:             ${JWT_SECRET:-dev-only-secret-32chars-CHANGE-ME-IN-PROD-or-it-will-fail}
+      EOFFICE_ADAPTER:        ${EOFFICE_ADAPTER:-mock}
+      # Set BENCH_ENABLED=true (and use SPRING_PROFILES_ACTIVE=dev,bench) to expose /api/bench/* seeding endpoints
+      BENCH_ENABLED:          ${BENCH_ENABLED:-false}
+      SPRING_JPA_SHOW_SQL:    ${SHOW_SQL:-true}     # dev default logs every SQL statement; benchmarks set SHOW_SQL=false
+      SPRING_PROFILES_ACTIVE: ${BACKEND_PROFILES:-dev}
     ports:
       - "8080:8080"
     networks:
@@ -76,7 +80,7 @@ services:
     environment:
       VITE_API_BASE_URL: http://localhost:8080/api
     ports:
-      - "5173:5173"
+      - "5173:80"
     networks:
       - athena-net
 

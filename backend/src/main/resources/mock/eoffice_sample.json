@@ -1,0 +1,13 @@
+[
+  {"eventId":"EO-0001","type":"FILE_RECEIVED","fileNumber":"F/2026/0001","employeeCode":"GOV/EMP/001","occurredAt":"2026-09-01T04:00:00Z","subject":"Pension revision request","category":"PENSION"},
+  {"eventId":"EO-0002","type":"FILE_NOTED","fileNumber":"F/2026/0001","employeeCode":"GOV/EMP/001","occurredAt":"2026-09-02T05:30:00Z"},
+  {"eventId":"EO-0003","type":"FILE_FORWARDED","fileNumber":"F/2026/0001","employeeCode":"GOV/EMP/001","targetEmployeeCode":"GOV/TH/001","occurredAt":"2026-09-03T06:00:00Z"},
+  {"eventId":"EO-0004","type":"FILE_DISPOSED","fileNumber":"F/2026/0001","employeeCode":"GOV/TH/001","occurredAt":"2026-09-05T09:00:00Z"},
+  {"eventId":"EO-0005","type":"FILE_RECEIVED","fileNumber":"F/2026/0002","employeeCode":"GOV/EMP/001","occurredAt":"2026-09-02T04:10:00Z","subject":"Leave encashment claim","category":"LEAVE"},
+  {"eventId":"EO-0006","type":"FILE_NOTED","fileNumber":"F/2026/0002","employeeCode":"GOV/EMP/001","occurredAt":"2026-09-02T10:10:00Z"},
+  {"eventId":"EO-0007","type":"FILE_DISPOSED","fileNumber":"F/2026/0002","employeeCode":"GOV/EMP/001","occurredAt":"2026-09-20T10:00:00Z"},
+  {"eventId":"EO-0008","type":"FILE_RECEIVED","fileNumber":"F/2026/0003","employeeCode":"GOV/EMP/001","occurredAt":"2026-09-04T04:00:00Z","subject":"Court case 4471 reply","category":"LEGAL"},
+  {"eventId":"EO-0009","type":"FILE_RECEIVED","fileNumber":"F/2026/0004","employeeCode":"GOV/UNKNOWN/999","occurredAt":"2026-09-04T05:00:00Z","subject":"Orphan file","category":"PENSION"},
+  {"eventId":"EO-0002","type":"FILE_NOTED","fileNumber":"F/2026/0001","employeeCode":"GOV/EMP/001","occurredAt":"2026-09-02T05:30:00Z"},
+  {"eventId":"EO-0007","type":"FILE_DISPOSED","fileNumber":"F/2026/0002","employeeCode":"GOV/EMP/001","occurredAt":"2026-09-20T10:00:00Z"}
+]

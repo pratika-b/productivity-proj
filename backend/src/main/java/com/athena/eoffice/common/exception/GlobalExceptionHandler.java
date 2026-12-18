@@ -55,6 +55,14 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
         return buildError(HttpStatus.FORBIDDEN, ex.getMessage(), request.getRequestURI(), null);
     }
 
+    /** Method-security denials (@PreAuthorize) must be 403, not swallowed by the catch-all 500 handler. */
+    @ExceptionHandler(org.springframework.security.access.AccessDeniedException.class)
+    public ResponseEntity<ApiError> handleAccessDenied(
+            org.springframework.security.access.AccessDeniedException ex, HttpServletRequest request) {
+        log.warn("Access denied on {}", request.getRequestURI());
+        return buildError(HttpStatus.FORBIDDEN, "Access denied", request.getRequestURI(), null);
+    }
+
     // ── Spring MVC validation ─────────────────────────────────────────
 
     @Override
