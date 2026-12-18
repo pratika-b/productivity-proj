@@ -61,6 +61,7 @@ services:
       EOFFICE_ADAPTER:        ${EOFFICE_ADAPTER:-mock}
       # Set BENCH_ENABLED=true (and use SPRING_PROFILES_ACTIVE=dev,bench) to expose /api/bench/* seeding endpoints
       BENCH_ENABLED:          ${BENCH_ENABLED:-false}
+      SPRING_JPA_SHOW_SQL:    ${SHOW_SQL:-true}     # dev default logs every SQL statement; benchmarks set SHOW_SQL=false
       SPRING_PROFILES_ACTIVE: ${BACKEND_PROFILES:-dev}
     ports:
       - "8080:8080"

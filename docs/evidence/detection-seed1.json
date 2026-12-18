@@ -1,0 +1,182 @@
+{
+  "seed": 1,
+  "cohortSize": 500,
+  "periods": 6,
+  "dropFraction": 0.1,
+  "magnitudes": [
+    0.1,
+    0.2,
+    0.3,
+    0.4,
+    0.5
+  ],
+  "thresholds": {
+    "componentDropPoints": 25.0,
+    "scoreDropPoints": 15.0
+  },
+  "cohorts": [
+    {
+      "injectedMagnitude": 0.0,
+      "cohortSize": 500,
+      "injectedCount": 0,
+      "meanOverallScoreDropNotInjected": 0.0096,
+      "scoreDropDetector": {
+        "tp": 0,
+        "fp": 38,
+        "fn": 0,
+        "precision": 0.0,
+        "tn": 462,
+        "falsePositiveRate": 0.076
+      },
+      "anyDropDetector": {
+        "tp": 0,
+        "fp": 85,
+        "fn": 0,
+        "precision": 0.0,
+        "tn": 415,
+        "falsePositiveRate": 0.17
+      }
+    },
+    {
+      "injectedMagnitude": 0.1,
+      "cohortSize": 500,
+      "injectedCount": 50,
+      "meanOverallScoreDropInjected": 9.1123,
+      "meanOverallScoreDropNotInjected": -0.1848,
+      "scoreDropDetector": {
+        "tp": 13,
+        "fp": 17,
+        "fn": 37,
+        "precision": 0.4333,
+        "recall": 0.26,
+        "tn": 433,
+        "falsePositiveRate": 0.0378
+      },
+      "anyDropDetector": {
+        "tp": 23,
+        "fp": 67,
+        "fn": 27,
+        "precision": 0.2556,
+        "recall": 0.46,
+        "tn": 383,
+        "falsePositiveRate": 0.1489
+      }
+    },
+    {
+      "injectedMagnitude": 0.2,
+      "cohortSize": 500,
+      "injectedCount": 50,
+      "meanOverallScoreDropInjected": 16.8359,
+      "meanOverallScoreDropNotInjected": -0.4537,
+      "scoreDropDetector": {
+        "tp": 30,
+        "fp": 20,
+        "fn": 20,
+        "precision": 0.6,
+        "recall": 0.6,
+        "tn": 430,
+        "falsePositiveRate": 0.0444
+      },
+      "anyDropDetector": {
+        "tp": 40,
+        "fp": 57,
+        "fn": 10,
+        "precision": 0.4124,
+        "recall": 0.8,
+        "tn": 393,
+        "falsePositiveRate": 0.1267
+      }
+    },
+    {
+      "injectedMagnitude": 0.3,
+      "cohortSize": 500,
+      "injectedCount": 50,
+      "meanOverallScoreDropInjected": 23.4033,
+      "meanOverallScoreDropNotInjected": 0.1577,
+      "scoreDropDetector": {
+        "tp": 40,
+        "fp": 23,
+        "fn": 10,
+        "precision": 0.6349,
+        "recall": 0.8,
+        "tn": 427,
+        "falsePositiveRate": 0.0511
+      },
+      "anyDropDetector": {
+        "tp": 46,
+        "fp": 63,
+        "fn": 4,
+        "precision": 0.422,
+        "recall": 0.92,
+        "tn": 387,
+        "falsePositiveRate": 0.14
+      }
+    },
+    {
+      "injectedMagnitude": 0.4,
+      "cohortSize": 500,
+      "injectedCount": 50,
+      "meanOverallScoreDropInjected": 31.8088,
+      "meanOverallScoreDropNotInjected": -0.4758,
+      "scoreDropDetector": {
+        "tp": 47,
+        "fp": 20,
+        "fn": 3,
+        "precision": 0.7015,
+        "recall": 0.94,
+        "tn": 430,
+        "falsePositiveRate": 0.0444
+      },
+      "anyDropDetector": {
+        "tp": 50,
+        "fp": 65,
+        "fn": 0,
+        "precision": 0.4348,
+        "recall": 1.0,
+        "tn": 385,
+        "falsePositiveRate": 0.1444
+      }
+    },
+    {
+      "injectedMagnitude": 0.5,
+      "cohortSize": 500,
+      "injectedCount": 50,
+      "meanOverallScoreDropInjected": 37.6604,
+      "meanOverallScoreDropNotInjected": -0.4872,
+      "scoreDropDetector": {
+        "tp": 50,
+        "fp": 24,
+        "fn": 0,
+        "precision": 0.6757,
+        "recall": 1.0,
+        "tn": 426,
+        "falsePositiveRate": 0.0533
+      },
+      "anyDropDetector": {
+        "tp": 50,
+        "fp": 71,
+        "fn": 0,
+        "precision": 0.4132,
+        "recall": 1.0,
+        "tn": 379,
+        "falsePositiveRate": 0.1578
+      }
+    }
+  ],
+  "pooledScoreDrop": {
+    "tp": 180,
+    "fp": 142,
+    "fn": 70,
+    "precision": 0.559,
+    "recall": 0.72
+  },
+  "pooledAnyDrop": {
+    "tp": 209,
+    "fp": 408,
+    "fn": 41,
+    "precision": 0.3387,
+    "recall": 0.836
+  },
+  "wall_seconds": 68.1,
+  "generated_at_utc": "2026-12-18T16:29:54Z"
+}

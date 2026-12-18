@@ -1,0 +1,17 @@
+# ============================================================
+# Override for environments where `docker build` cannot reach Maven Central
+# (e.g. an egress-restricted CI/sandbox). Build the jar on the host first:
+#
+#   (cd backend && mvn -B -DskipTests package)
+#   docker compose -f docker-compose.yml -f docker-compose.prebuilt.yml up -d db backend
+#
+# It runs the host-built jar in the same JRE base image the Dockerfile uses.
+# ============================================================
+services:
+  backend:
+    build: !reset null
+    image: eclipse-temurin:17-jre-alpine
+    volumes:
+      - ./backend/target/backend-1.0.0-SNAPSHOT.jar:/app/app.jar:ro
+    working_dir: /app
+    entrypoint: ["java", "-XX:MaxRAMPercentage=75.0", "-jar", "/app/app.jar"]
