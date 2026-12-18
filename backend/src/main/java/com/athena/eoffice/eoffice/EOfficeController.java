@@ -68,6 +68,30 @@ public class EOfficeController {
         return ApiResponse.ok(workItems.findByAssigneeIdOrderByIdDesc(assigneeId, PageRequest.of(0, Math.min(limit, 500))));
     }
 
+    /** Replayed movement history of a file: who held it, when, for how long. Rebuilt from events, not from the work-item row. */
+    @GetMapping("/work-items/{id}/movement")
+    public ApiResponse<Map<String, Object>> movement(@PathVariable Long id) {
+        WorkItem wi = workItems.findById(id).orElseThrow(() -> new com.athena.eoffice.common.exception.ResourceNotFoundException("Work item " + id + " not found"));
+        List<EOfficeEvent> evs = events.findByWorkItemIdOrderByOccurredAtAscIdAsc(id);
+        User actor = currentUser.get();
+        boolean involved = evs.stream().anyMatch(e -> actor.getId().equals(e.getEmployeeId()) || actor.getId().equals(e.getTargetEmployeeId()));
+        if (!involved) requireOwnOrAdmin(actor, -1L);
+        var m = com.athena.eoffice.eoffice.replay.MovementReplay.replay(evs.stream().map(com.athena.eoffice.productivity.ScoreService::toEv).toList());
+        List<Map<String, Object>> segs = new java.util.ArrayList<>();
+        for (var sg : m.segments()) {
+            Map<String, Object> row = new java.util.LinkedHashMap<>();
+            row.put("employeeId", sg.employeeId()); row.put("from", sg.from()); row.put("to", sg.to());
+            row.put("hours", sg.hours(m.disposedAt() != null ? m.disposedAt() : java.time.Instant.now()));
+            segs.add(row);
+        }
+        Map<String, Object> out = new java.util.LinkedHashMap<>();
+        out.put("workItemId", id); out.put("fileNumber", wi.getFileNumber());
+        out.put("currentAssigneeId", wi.getAssigneeId());
+        out.put("receivedAt", m.receivedAt()); out.put("disposedAt", m.disposedAt()); out.put("disposedBy", m.disposedBy());
+        out.put("segments", segs); out.put("events", evs);
+        return ApiResponse.ok(out);
+    }
+
     @PostMapping("/rules")
     @PreAuthorize("hasRole('ADMIN')")
     @Transactional

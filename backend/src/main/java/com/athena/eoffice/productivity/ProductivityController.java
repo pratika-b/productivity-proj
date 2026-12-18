@@ -32,6 +32,7 @@ public class ProductivityController {
     private static final int TRACE_LIMIT = 500;
 
     private final ScoreService service;
+    private final ScoreVerifier verifier;
     private final ScoreRepository scores;
     private final ScoreSourceRepository sources;
     private final UserRepository users;
@@ -71,6 +72,14 @@ public class ProductivityController {
         ProductivityScore s = load(id);
         assertCanSee(currentUser.get(), s.getUserId());
         return ApiResponse.ok(s);
+    }
+
+    /** Recomputes the score from the event log, rule set and weights it was computed from, and reports any divergence. */
+    @GetMapping("/scores/{id}/verify")
+    public ApiResponse<ScoreVerifier.Verification> verify(@PathVariable Long id) {
+        ProductivityScore s = load(id);
+        assertCanSee(currentUser.get(), s.getUserId());
+        return ApiResponse.ok(verifier.verify(id));
     }
 
     /** Full provenance: weights applied, each component, and the source records behind it. */
