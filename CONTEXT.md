@@ -215,6 +215,9 @@ Score = 0.40·GoalAchievement + 0.25·Timeliness + 0.20·Quality + 0.15·Workloa
 | `backend/src/main/resources/application.yml` | Backend config |
 | `backend/src/main/resources/mock/eoffice_sample.json` | Mock e-Office feed fixture |
 | `docs/evidence/RESULTS.md` | Benchmark results (generated) |
+| `docs/EOFFICE_CSV_FORMAT.md` | ASSUMED CSV layout for the movement-report importer |
+| `docker/hardening/harden.sql`, `docker-compose.hardened.yml` | DB role / append-only hardening (Postgres) |
+| `frontend/src/pages/ProvenancePage.tsx` | Score provenance UI |
 | *(no Flyway migrations exist; schema is Hibernate-managed)* | |
 | `frontend/src/api/axiosInstance.ts` | API client with JWT interceptors |
 | `frontend/src/auth/AuthContext.tsx` | Global auth state |
@@ -241,8 +244,9 @@ com.athena.eoffice
 ├── notification/  → In-app notifications
 ├── dashboard/     → Role-based aggregated views
 ├── report/        → PDF/CSV export
-├── eoffice/       → Adapter interface, mock feed, idempotent ingestion, link rules, work items
-├── audit/         → Hash-chained audit log + verify
+├── eoffice/       → Adapter interface, mock feed, idempotent ingestion (IngestPipeline), link rules + versioned rule sets, work items, CSV importer
+│   └── replay/    → MovementReplay: per-file holder timeline rebuilt from events
+├── audit/         → Hash-chained audit log + verify, signed checkpoints (AuditSigner/AuditCheckpointService)
 └── common/        → DTOs, exceptions, utils
 ```
 
@@ -292,6 +296,25 @@ After each meaningful work session or checkpoint, update:
 ## 📝 Completed Work Log
 
 > Append entries here in reverse chronological order (newest first).
+
+---
+
+### 2026-12-18 — Patent-hardening round 2: e-Office-specific technical effects (branch `patent-hardening-2`)
+
+**Done by:** Claude  
+**Summary:**
+- Movement replay (`eoffice/replay/MovementReplay`): per-holder dwell attribution from events; timeliness is dwell-weighted, open items attributed to the holder at period end; `GET /eoffice/work-items/{id}/movement`
+- Verifiable recomputation: pure `ScoreCalculator`; scores store rule-set version, ingest cutoff, inputs/events/result hashes; `GET /productivity/scores/{id}/verify`; content-addressed `rule_set_versions`
+- Bitemporal events (`occurredAt` vs `ingestedAt`), order-independent replay, incremental rescoring of only affected scores (`IngestPipeline`, `ScoreService.rescoreAffected`)
+- Audit: Ed25519-signed checkpoints (+export/verify/scheduler), `docker/hardening/harden.sql` + `docker-compose.hardened.yml` (non-owner role, append-only tables)
+- `BASELINE_DEVIATION` alert (per-employee history) evaluated against the fixed thresholds
+- `POST /eoffice/import/csv` (ASSUMED format, `docs/EOFFICE_CSV_FORMAT.md`)
+- Frontend: `ProvenancePage` (`/productivity/provenance`); fixed an unused import that broke `npm run build`
+- Benchmarks regenerated: latency 1k/10k, detection (3 seeds), attribution, late events; DB-hardening transcript
+
+**Verified (actually run):** `mvn test` 78 pass (H2); frontend `npm ci && npm run build`; compose stack on Postgres 16 for benchmarks and `scripts/verify_db_hardening.sh`; the 3-seed SCORE_DROP numbers reproduced exactly after the scoring refactor.  
+**Not verified:** stock Dockerfiles; race tests on Postgres; the CSV layout against a real e-Office export (none available).  
+**Caught during benchmarking:** a refactor had dropped `GET /eoffice/events` and `/work-items` (no test covered them; the latency run returned 404) — restored with a regression test.
 
 ---
 

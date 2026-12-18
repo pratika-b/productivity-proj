@@ -1,11 +1,11 @@
-run at (UTC): 2026-12-18T17:40:36Z; git f2f0a0e
+run at (UTC): 2026-12-18T17:54:56Z; git 9f7f970
 Docker version 29.9.3, build 5457199
 
 === Phase 1: owner role creates the schema (ddl-auto=update) ===
 sync mock feed:
-{"success":true,"message":"Sync complete (mock)","data":{"received":11,"accepted":9,"duplicates":2,"rejected":0,"fullyLinked":0,"partiallyLinked":8,"unlinked":1,"errors":[],"rescore":{"touchedFiles":4,"affectedEmployees":2,"scoresRecomputed":0,"millis":13}},"timestamp":"2026-12-18T17:40:56.354915621
+{"success":true,"message":"Sync complete (mock)","data":{"received":11,"accepted":9,"duplicates":2,"rejected":0,"fullyLinked":0,"partiallyLinked":1,"unlinked":8,"errors":[],"rescore":{"touchedFiles":4,"affectedEmployees":1,"scoresRecomputed":0,"millis":12}},"timestamp":"2026-12-18T17:55:16.293100879
 compute scores:
-{"success":true,"data":{"scoresComputed":4,"alertsRaised":1,"weightSetId":1,"millis":108},"timestamp":"2026-12-18T17:40:56.508238865Z"}
+{"success":true,"data":{"scoresComputed":4,"alertsRaised":0,"weightSetId":1,"millis":139},"timestamp":"2026-12-18T17:55:16.478467527Z"}
 
 === Apply docker/hardening/harden.sql as the owner ===
 CREATE FUNCTION
@@ -29,11 +29,11 @@ whoami (from the database):
 (1 row)
 
 application keeps working: push 3 new events, recompute, checkpoint, verify chain
-{"success":true,"data":{"received":3,"accepted":3,"duplicates":0,"rejected":0,"fullyLinked":0,"partiallyLinked":0,"unlinked":3,"errors":[],"rescore":{"touchedFiles":1,"affectedEmployees":0,"scoresRecomputed":0,"millis":0}},"timestamp":"2026-12-18T17:41:11.007398476Z"}
-{"success":true,"data":{"scoresComputed":4,"alertsRaised":1,"weightSetId":1,"millis":187},"timestamp":"2026-12-18T17:41:11.237921719Z"}
-{"success":true,"data":{"seq":9,"headHash":"80d9f585d023a353b76980c120629d36bd571facbc0a5bf33a5417ac06d9f58d","createdAt":"2026-12-18T17:41:11.281Z","keyId":"838efd6433f890a7","signature":"mTMeTALuD5qqh0p7Ix0/pleONxzJeWdNm0k1KtLJxRvNM8Kz6z2rXhUlJE4yG64+d8bcbeeEvN4TIC71RTH+DQ=="},"timestamp":"2026-12-18T17:41:11.328787944Z"}
+{"success":true,"data":{"received":3,"accepted":3,"duplicates":0,"rejected":0,"fullyLinked":0,"partiallyLinked":0,"unlinked":3,"errors":[],"rescore":{"touchedFiles":1,"affectedEmployees":0,"scoresRecomputed":0,"millis":0}},"timestamp":"2026-12-18T17:55:30.999841069Z"}
+{"success":true,"data":{"scoresComputed":4,"alertsRaised":1,"weightSetId":1,"millis":149},"timestamp":"2026-12-18T17:55:31.192518520Z"}
+{"success":true,"data":{"seq":9,"headHash":"e5ca0cceda8d924e02d92e02a3370022d55fee398102ec734b3ac1186d44e3f8","createdAt":"2026-12-18T17:55:31.230Z","keyId":"838efd6433f890a7","signature":"uKLJFxX9t0arpmauJMMRSeyCj65ZznTy4sIhnkBAOjEuHK7OThzeQsIwmWN8pwVp5EW06JH7SiaENKeGaWDwDQ=="},"timestamp":"2026-12-18T17:55:31.253460353Z"}
 audit verify:
-{"success":true,"data":{"valid":true,"entriesChecked":9,"headSeq":9,"headHash":"80d9f585d023a353b76980c120629d36bd571facbc0a5bf33a5417ac06d9f58d"},"timestamp":"2026-12-18T17:41:11.398732634Z"}
+{"success":true,"data":{"valid":true,"entriesChecked":9,"headSeq":9,"headHash":"e5ca0cceda8d924e02d92e02a3370022d55fee398102ec734b3ac1186d44e3f8"},"timestamp":"2026-12-18T17:55:31.321152402Z"}
 
 === As athena_app: tampering attempts on append-only tables ===
 > UPDATE audit_logs SET details='{}' WHERE seq=1
@@ -73,9 +73,9 @@ CONTEXT:  PL/pgSQL function athena_forbid_mutation() line 3 at RAISE
 ALTER TABLE
 UPDATE 1
 audit verify after the owner's forgery:
-{"success":true,"data":{"valid":false,"entriesChecked":0,"headSeq":9,"headHash":"80d9f585d023a353b76980c120629d36bd571facbc0a5bf33a5417ac06d9f58d","firstInvalidSeq":1,"reason":"stored hash does not match recomputed hash (row altered)"},"timestamp":"2026-12-18T17:41:13.146374108Z"}
+{"success":true,"data":{"valid":false,"entriesChecked":0,"headSeq":9,"headHash":"e5ca0cceda8d924e02d92e02a3370022d55fee398102ec734b3ac1186d44e3f8","firstInvalidSeq":1,"reason":"stored hash does not match recomputed hash (row altered)"},"timestamp":"2026-12-18T17:55:33.050285936Z"}
 checkpoint verification after the (un-rehashed) forgery:
-{"success":true,"data":{"ok":false,"checkpointsChecked":1,"internalChainValid":false,"findings":[{"code":"CHAIN_INTERNALLY_INVALID","seq":1,"detail":"stored hash does not match recomputed hash (row altered)"}]},"timestamp":"2026-12-18T17:41:13.196123727Z"}
+{"success":true,"data":{"ok":false,"checkpointsChecked":1,"internalChainValid":false,"findings":[{"code":"CHAIN_INTERNALLY_INVALID","seq":1,"detail":"stored hash does not match recomputed hash (row altered)"}]},"timestamp":"2026-12-18T17:55:33.104174774Z"}
 
 === teardown ===
 done

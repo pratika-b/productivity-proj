@@ -7,11 +7,11 @@ Nothing below is typed by hand. All data is **synthetic** (seeded generators); s
 
 ### 1000 seeded employees
 
-- Run at (UTC): 2026-12-18T17:26:44Z, git `f2f0a0e`
+- Run at (UTC): 2026-12-18T17:43:44Z, git `9f7f970`
 - Host: 4 CPUs, 16473144 kB RAM; Docker version 29.9.3, build 5457199
 - Stack: Postgres 16 (`postgres:16-alpine`), backend on `eclipse-temurin:17-jre-alpine`, profile: dev, show-sql=false (Hikari max pool 5)
 - Client: python 3.13.18 stdlib http.client, keep-alive, same host as server (loopback)
-- Seeding took 11.3 s wall-clock. Stage seconds: `{"org_and_users": 1.337, "goals_and_key_results": 0.904, "ingest_events": 2.742, "compute_scores": 1.451, "survey_responses": 4.724}`
+- Seeding took 9.9 s wall-clock. Stage seconds: `{"org_and_users": 1.231, "goals_and_key_results": 0.789, "ingest_events": 2.564, "compute_scores": 1.054, "survey_responses": 4.185}`
 - Seeded: 16493 events generated, 1004 scores computed, 32 alerts raised, 687 survey responses
 - Row counts before measurement: `{"users": "1004", "goals": "1115", "key_results": "2001", "eoffice_events": "16493", "work_items": "6000", "productivity_scores": "1004", "score_sources": "13001", "alerts": "32", "survey_submissions": "687", "survey_answers": "2061", "audit_logs": "703"}`
 - Row counts after measurement (the POST scenarios add rows): `{"users": "1004", "goals": "1115", "key_results": "2001", "eoffice_events": "66543", "work_items": "31025", "productivity_scores": "1004", "score_sources": "13001", "alerts": "32", "survey_submissions": "687", "survey_answers": "2061", "audit_logs": "1944"}`
@@ -21,20 +21,20 @@ Nothing below is typed by hand. All data is **synthetic** (seeded generators); s
 
 | Endpoint | Requests | Errors | min | mean | p50 | p95 | p99 | max |
 |---|--:|--:|--:|--:|--:|--:|--:|--:|
-| GET /goals/{id} (point read) | 300 | 0 | 3.16 | 4.56 | 4.41 | 5.86 | 7.95 | 11.33 |
-| GET /goals?ownerId=&level=INDIVIDUAL | 300 | 0 | 3.22 | 4.68 | 4.56 | 6.67 | 8.21 | 8.77 |
-| GET /goals/{orgGoal}/tree?depth=2 | 100 | 0 | 10.25 | 14.09 | 14.11 | 16.27 | 16.94 | 20.07 |
-| GET /productivity/scores?userId= | 300 | 0 | 3.89 | 5.78 | 5.52 | 8.45 | 10.76 | 14.07 |
-| GET /productivity/scores/{id}/trace | 300 | 0 | 4.53 | 8.98 | 8.67 | 12.19 | 16.97 | 23.24 |
-| GET /productivity/scores/{id}/verify (recompute) | 300 | 0 | 6.63 | 9.77 | 9.43 | 12.87 | 15.29 | 17.56 |
-| GET /alerts?userId= | 300 | 0 | 2.34 | 3.78 | 3.68 | 4.82 | 7.02 | 10.84 |
-| GET /eoffice/work-items?assigneeId= | 300 | 300 | 2.10 | 3.28 | 3.09 | 4.89 | 6.76 | 11.56 |
-| POST /eoffice/events (50 new events) | 100 | 0 | 14.16 | 20.54 | 20.53 | 25.11 | 27.56 | 31.81 |
-| POST /eoffice/events (50 duplicate events) | 100 | 0 | 5.92 | 9.35 | 9.44 | 11.96 | 13.16 | 16.89 |
-| POST /productivity/scores/compute (1 user) | 100 | 0 | 12.40 | 16.52 | 16.30 | 20.87 | 22.15 | 24.77 |
-| GET /surveys/{id}/results?groupBy=DEPARTMENT | 50 | 0 | 5.36 | 8.91 | 8.66 | 11.38 | 13.89 | 13.89 |
-| GET /surveys/{id}/results?groupBy=TEAM | 50 | 0 | 7.92 | 10.83 | 10.73 | 12.39 | 12.96 | 12.96 |
-| GET /audit/verify (full chain walk) | 3 | 0 | 8.45 | 13.67 | 11.41 | 21.15 | 21.15 | 21.15 |
+| GET /goals/{id} (point read) | 300 | 0 | 3.08 | 4.54 | 4.30 | 6.19 | 8.77 | 10.06 |
+| GET /goals?ownerId=&level=INDIVIDUAL | 300 | 0 | 3.17 | 4.57 | 4.37 | 6.37 | 7.73 | 9.30 |
+| GET /goals/{orgGoal}/tree?depth=2 | 100 | 0 | 9.50 | 13.58 | 13.60 | 16.47 | 17.95 | 21.18 |
+| GET /productivity/scores?userId= | 300 | 0 | 3.68 | 5.60 | 5.52 | 6.74 | 9.09 | 11.00 |
+| GET /productivity/scores/{id}/trace | 300 | 0 | 4.03 | 7.63 | 7.58 | 10.48 | 11.79 | 15.83 |
+| GET /productivity/scores/{id}/verify (recompute) | 300 | 0 | 5.70 | 9.29 | 9.13 | 13.00 | 14.13 | 14.71 |
+| GET /alerts?userId= | 300 | 0 | 2.28 | 3.76 | 3.63 | 5.24 | 7.06 | 8.08 |
+| GET /eoffice/work-items?assigneeId= | 300 | 0 | 2.55 | 3.49 | 3.33 | 4.37 | 7.32 | 10.22 |
+| POST /eoffice/events (50 new events) | 100 | 0 | 13.45 | 20.76 | 20.36 | 26.41 | 29.33 | 34.04 |
+| POST /eoffice/events (50 duplicate events) | 100 | 0 | 5.32 | 7.64 | 7.42 | 10.32 | 12.13 | 14.09 |
+| POST /productivity/scores/compute (1 user) | 100 | 0 | 10.00 | 17.48 | 17.49 | 21.82 | 22.56 | 23.95 |
+| GET /surveys/{id}/results?groupBy=DEPARTMENT | 50 | 0 | 6.77 | 8.70 | 8.37 | 10.97 | 14.93 | 14.93 |
+| GET /surveys/{id}/results?groupBy=TEAM | 50 | 0 | 6.63 | 8.31 | 7.80 | 11.18 | 16.90 | 16.90 |
+| GET /audit/verify (full chain walk) | 3 | 0 | 9.08 | 9.73 | 9.27 | 10.85 | 10.85 | 10.85 |
 
 (Endpoints with very few requests, e.g. `/audit/verify` with 3, have unreliable p95/p99; read min/mean/max.)
 
@@ -42,19 +42,19 @@ Nothing below is typed by hand. All data is **synthetic** (seeded generators); s
 
 | Endpoint | Requests | Errors | Throughput (req/s) | p50 | p95 | p99 | max |
 |---|--:|--:|--:|--:|--:|--:|--:|
-| GET /goals?ownerId=&level=INDIVIDUAL | 800 | 0 | 816.9 | 7.45 | 14.98 | 19.89 | 24.99 |
-| GET /productivity/scores?userId= | 800 | 0 | 714.7 | 8.77 | 17.12 | 23.58 | 29.00 |
-| GET /productivity/scores/{id}/trace | 800 | 0 | 441.1 | 14.67 | 27.00 | 33.40 | 49.34 |
-| GET /productivity/scores/{id}/verify (recompute) | 800 | 0 | 311.6 | 21.29 | 38.33 | 44.92 | 66.91 |
-| POST /eoffice/events (50 new events) | 800 | 0 | 95.6 | 73.88 | 111.24 | 138.56 | 170.11 |
+| GET /goals?ownerId=&level=INDIVIDUAL | 800 | 0 | 819.8 | 7.01 | 15.23 | 23.98 | 29.57 |
+| GET /productivity/scores?userId= | 800 | 0 | 746.7 | 8.71 | 17.16 | 23.67 | 29.20 |
+| GET /productivity/scores/{id}/trace | 800 | 0 | 438.8 | 15.11 | 30.39 | 37.77 | 48.82 |
+| GET /productivity/scores/{id}/verify (recompute) | 800 | 0 | 367.7 | 17.11 | 32.60 | 43.44 | 51.73 |
+| POST /eoffice/events (50 new events) | 800 | 0 | 112.4 | 62.57 | 94.81 | 110.11 | 126.51 |
 
 ### 10000 seeded employees
 
-- Run at (UTC): 2026-12-18T17:34:11Z, git `f2f0a0e`
+- Run at (UTC): 2026-12-18T17:50:56Z, git `9f7f970`
 - Host: 4 CPUs, 16473144 kB RAM; Docker version 29.9.3, build 5457199
 - Stack: Postgres 16 (`postgres:16-alpine`), backend on `eclipse-temurin:17-jre-alpine`, profile: dev, show-sql=false (Hikari max pool 5)
 - Client: python 3.13.18 stdlib http.client, keep-alive, same host as server (loopback)
-- Seeding took 60.1 s wall-clock. Stage seconds: `{"org_and_users": 4.507, "goals_and_key_results": 5.528, "ingest_events": 20.773, "compute_scores": 7.57, "survey_responses": 21.575}`
+- Seeding took 60.8 s wall-clock. Stage seconds: `{"org_and_users": 4.192, "goals_and_key_results": 5.296, "ingest_events": 20.959, "compute_scores": 8.307, "survey_responses": 21.924}`
 - Seeded: 164967 events generated, 10004 scores computed, 440 alerts raised, 6937 survey responses
 - Row counts before measurement: `{"users": "10004", "goals": "11105", "key_results": "20001", "eoffice_events": "164967", "work_items": "60000", "productivity_scores": "10004", "score_sources": "130001", "alerts": "440", "survey_submissions": "6937", "survey_answers": "20811", "audit_logs": "7027"}`
 - Row counts after measurement (the POST scenarios add rows): `{"users": "10004", "goals": "11105", "key_results": "20001", "eoffice_events": "215017", "work_items": "85025", "productivity_scores": "10004", "score_sources": "130001", "alerts": "440", "survey_submissions": "6937", "survey_answers": "20811", "audit_logs": "8268"}`
@@ -64,20 +64,20 @@ Nothing below is typed by hand. All data is **synthetic** (seeded generators); s
 
 | Endpoint | Requests | Errors | min | mean | p50 | p95 | p99 | max |
 |---|--:|--:|--:|--:|--:|--:|--:|--:|
-| GET /goals/{id} (point read) | 300 | 0 | 2.61 | 4.27 | 4.11 | 6.37 | 7.97 | 8.76 |
-| GET /goals?ownerId=&level=INDIVIDUAL | 300 | 0 | 3.19 | 4.44 | 4.20 | 5.88 | 7.95 | 13.51 |
-| GET /goals/{orgGoal}/tree?depth=2 | 100 | 0 | 20.47 | 33.39 | 32.03 | 47.45 | 59.56 | 67.26 |
-| GET /productivity/scores?userId= | 300 | 0 | 3.11 | 4.32 | 4.25 | 5.61 | 6.91 | 9.45 |
-| GET /productivity/scores/{id}/trace | 300 | 0 | 3.41 | 6.70 | 6.46 | 10.52 | 14.29 | 19.24 |
-| GET /productivity/scores/{id}/verify (recompute) | 300 | 0 | 5.16 | 8.13 | 7.73 | 11.55 | 13.22 | 15.61 |
-| GET /alerts?userId= | 300 | 0 | 2.64 | 3.99 | 3.93 | 4.74 | 6.31 | 8.34 |
-| GET /eoffice/work-items?assigneeId= | 300 | 300 | 2.53 | 3.11 | 3.00 | 3.68 | 5.86 | 9.09 |
-| POST /eoffice/events (50 new events) | 100 | 0 | 13.92 | 18.79 | 18.98 | 21.53 | 24.08 | 24.49 |
-| POST /eoffice/events (50 duplicate events) | 100 | 0 | 5.40 | 7.67 | 7.42 | 9.43 | 11.25 | 11.91 |
-| POST /productivity/scores/compute (1 user) | 100 | 0 | 11.84 | 15.42 | 15.15 | 18.71 | 21.36 | 25.57 |
-| GET /surveys/{id}/results?groupBy=DEPARTMENT | 50 | 0 | 17.52 | 25.38 | 24.78 | 33.33 | 35.70 | 35.70 |
-| GET /surveys/{id}/results?groupBy=TEAM | 50 | 0 | 26.79 | 34.06 | 33.66 | 41.07 | 41.95 | 41.95 |
-| GET /audit/verify (full chain walk) | 3 | 0 | 28.50 | 33.34 | 34.10 | 37.43 | 37.43 | 37.43 |
+| GET /goals/{id} (point read) | 300 | 0 | 2.42 | 4.30 | 4.08 | 6.49 | 7.92 | 8.30 |
+| GET /goals?ownerId=&level=INDIVIDUAL | 300 | 0 | 2.93 | 3.85 | 3.75 | 4.67 | 7.18 | 7.82 |
+| GET /goals/{orgGoal}/tree?depth=2 | 100 | 0 | 23.03 | 33.71 | 32.14 | 46.64 | 52.90 | 60.07 |
+| GET /productivity/scores?userId= | 300 | 0 | 3.26 | 4.36 | 4.18 | 5.34 | 7.33 | 13.58 |
+| GET /productivity/scores/{id}/trace | 300 | 0 | 3.94 | 6.87 | 6.76 | 9.38 | 10.49 | 14.93 |
+| GET /productivity/scores/{id}/verify (recompute) | 300 | 0 | 5.20 | 8.12 | 8.12 | 10.16 | 11.85 | 14.29 |
+| GET /alerts?userId= | 300 | 0 | 2.61 | 4.03 | 3.91 | 5.08 | 6.61 | 8.71 |
+| GET /eoffice/work-items?assigneeId= | 300 | 0 | 2.58 | 3.52 | 3.52 | 3.95 | 4.67 | 5.33 |
+| POST /eoffice/events (50 new events) | 100 | 0 | 14.83 | 19.28 | 19.48 | 21.47 | 23.54 | 25.54 |
+| POST /eoffice/events (50 duplicate events) | 100 | 0 | 5.60 | 7.65 | 7.45 | 9.83 | 11.41 | 15.76 |
+| POST /productivity/scores/compute (1 user) | 100 | 0 | 10.80 | 15.31 | 15.18 | 18.61 | 21.67 | 22.59 |
+| GET /surveys/{id}/results?groupBy=DEPARTMENT | 50 | 0 | 17.24 | 24.09 | 22.48 | 29.79 | 30.54 | 30.54 |
+| GET /surveys/{id}/results?groupBy=TEAM | 50 | 0 | 26.68 | 34.01 | 33.32 | 41.17 | 45.58 | 45.58 |
+| GET /audit/verify (full chain walk) | 3 | 0 | 31.29 | 32.25 | 32.00 | 33.45 | 33.45 | 33.45 |
 
 (Endpoints with very few requests, e.g. `/audit/verify` with 3, have unreliable p95/p99; read min/mean/max.)
 
@@ -85,17 +85,17 @@ Nothing below is typed by hand. All data is **synthetic** (seeded generators); s
 
 | Endpoint | Requests | Errors | Throughput (req/s) | p50 | p95 | p99 | max |
 |---|--:|--:|--:|--:|--:|--:|--:|
-| GET /goals?ownerId=&level=INDIVIDUAL | 800 | 0 | 810.6 | 7.54 | 15.57 | 21.65 | 34.36 |
-| GET /productivity/scores?userId= | 800 | 0 | 710.7 | 8.92 | 17.43 | 22.86 | 27.29 |
-| GET /productivity/scores/{id}/trace | 800 | 0 | 505.6 | 13.08 | 23.86 | 29.44 | 39.08 |
-| GET /productivity/scores/{id}/verify (recompute) | 800 | 0 | 353.1 | 19.27 | 33.00 | 39.84 | 47.51 |
-| POST /eoffice/events (50 new events) | 800 | 0 | 108.4 | 65.40 | 100.00 | 116.38 | 142.05 |
+| GET /goals?ownerId=&level=INDIVIDUAL | 800 | 0 | 905.6 | 6.79 | 13.68 | 18.02 | 39.25 |
+| GET /productivity/scores?userId= | 800 | 0 | 753.3 | 8.37 | 17.15 | 22.35 | 28.39 |
+| GET /productivity/scores/{id}/trace | 800 | 0 | 460.5 | 14.05 | 25.59 | 32.43 | 38.58 |
+| GET /productivity/scores/{id}/verify (recompute) | 800 | 0 | 394.9 | 16.44 | 29.15 | 37.15 | 45.14 |
+| POST /eoffice/events (50 new events) | 800 | 0 | 108.5 | 64.61 | 95.74 | 112.17 | 127.27 |
 
 ## 2. Detection of injected productivity drops
 
 Method: per seed, one cohort of 500 synthetic employees per injected magnitude plus an uninjected control cohort; 6 monthly periods; in the final period a random 10% of each injected cohort has both its on-time probability and its noting probability reduced by the magnitude (absolute, e.g. 0.30 = 30 percentage points). A prediction is an alert on the final-period score. Thresholds under test: SCORE_DROP fires on an overall fall of >= 15.0 points; COMPONENT_DROP on a component fall of >= 25.0 points. "any-drop" = SCORE_DROP or any COMPONENT_DROP alert. BASELINE_DEVIATION (round 2) compares the final-period score with the employee's OWN previous periods: fires at >= 2.0 standard deviations below their mean (sd floored at 3.0 points, needs >= 3 earlier periods); its parameters were fixed before the evaluation and not tuned on it. All detectors are evaluated on the same cohorts and the same scores in each run.
 
-### Seed 1 (wall 102.3 s)
+### Seed 1 (wall 94.1 s)
 
 | Injected drop | Injected n | Mean overall-score fall (injected) | Detector | TP | FP | FN | Precision | Recall | False-positive rate |
 |--:|--:|--:|---|--:|--:|--:|--:|--:|--:|
@@ -124,7 +124,7 @@ Method: per seed, one cohort of 500 synthetic employees per injected magnitude p
 | 0.50 | 50 | 37.66 | SCORE_DROP or BASELINE_DEVIATION | 50 | 43 | 0 | 0.538 | 1.000 | 0.096 |
 | 0.50 | 50 | 37.66 | any-drop (SCORE_DROP or COMPONENT_DROP) | 50 | 71 | 0 | 0.413 | 1.000 | 0.158 |
 
-### Seed 2 (wall 102.1 s)
+### Seed 2 (wall 101.0 s)
 
 | Injected drop | Injected n | Mean overall-score fall (injected) | Detector | TP | FP | FN | Precision | Recall | False-positive rate |
 |--:|--:|--:|---|--:|--:|--:|--:|--:|--:|
@@ -153,7 +153,7 @@ Method: per seed, one cohort of 500 synthetic employees per injected magnitude p
 | 0.50 | 50 | 41.04 | SCORE_DROP or BASELINE_DEVIATION | 50 | 47 | 0 | 0.515 | 1.000 | 0.104 |
 | 0.50 | 50 | 41.04 | any-drop (SCORE_DROP or COMPONENT_DROP) | 50 | 63 | 0 | 0.443 | 1.000 | 0.140 |
 
-### Seed 3 (wall 94.8 s)
+### Seed 3 (wall 91.7 s)
 
 | Injected drop | Injected n | Mean overall-score fall (injected) | Detector | TP | FP | FN | Precision | Recall | False-positive rate |
 |--:|--:|--:|---|--:|--:|--:|--:|--:|--:|
@@ -217,23 +217,23 @@ Precision is undefined (n/a) or 0 when nothing was injected: every alert in the 
 
 Method: on a freshly seeded stack (`scripts/run_late_events.sh`; no other benchmark traffic), a batch of LATE events is ingested - for each chosen file a FORWARDED event to another employee and a NOTED event, with event times inside the already-scored period - then (a) only the affected scores are recomputed (`rescoreAffected`), then (b) every score is recomputed from scratch. Equality is checked per score on the result hash (all components, overall, applied weights). Rounds are cumulative on the same database.
 
-### 1000 employees (1004 scores and 6000 eligible files before; wall 4.9 s)
+### 1000 employees (1004 scores and 6000 eligible files before; wall 5.4 s)
 
 | Late events | Files touched | Employees affected | Scores recomputed (incremental) | Scores whose value changed | Ingest ms | Incremental ms | Full recompute ms | Full / incremental | Incremental vs full mismatches |
 |--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|
-| 2 | 1 | 2 | 2 | 2 | 11.9 | 45.8 | 885.3 | 19.3 | 0 |
-| 20 | 10 | 19 | 19 | 19 | 13.7 | 49.9 | 842.9 | 16.9 | 0 |
-| 200 | 100 | 180 | 180 | 166 | 39.8 | 158.0 | 728.0 | 4.6 | 0 |
-| 2000 | 1000 | 891 | 891 | 838 | 240.4 | 839.4 | 829.2 | 1.0 | 0 |
+| 2 | 1 | 2 | 2 | 2 | 11.1 | 59.5 | 999.4 | 16.8 | 0 |
+| 20 | 10 | 19 | 19 | 19 | 16.6 | 55.7 | 910.4 | 16.3 | 0 |
+| 200 | 100 | 180 | 180 | 166 | 41.1 | 233.8 | 868.4 | 3.7 | 0 |
+| 2000 | 1000 | 891 | 891 | 838 | 276.7 | 827.9 | 860.8 | 1.0 | 0 |
 
-### 10000 employees (10004 scores and 60000 eligible files before; wall 34.0 s)
+### 10000 employees (10004 scores and 60000 eligible files before; wall 32.5 s)
 
 | Late events | Files touched | Employees affected | Scores recomputed (incremental) | Scores whose value changed | Ingest ms | Incremental ms | Full recompute ms | Full / incremental | Incremental vs full mismatches |
 |--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|
-| 2 | 1 | 2 | 2 | 2 | 21.4 | 70.4 | 7706.8 | 109.5 | 0 |
-| 20 | 10 | 20 | 20 | 17 | 13.1 | 40.8 | 8046.8 | 197.2 | 0 |
-| 200 | 100 | 199 | 199 | 183 | 48.3 | 226.7 | 7544.0 | 33.3 | 0 |
-| 2000 | 1000 | 1826 | 1826 | 1690 | 314.8 | 1674.9 | 7752.7 | 4.6 | 0 |
+| 2 | 1 | 2 | 2 | 2 | 18.1 | 52.5 | 7642.4 | 145.7 | 0 |
+| 20 | 10 | 20 | 20 | 17 | 12.5 | 41.0 | 7595.5 | 185.4 | 0 |
+| 200 | 100 | 199 | 199 | 183 | 42.2 | 203.5 | 7233.3 | 35.6 | 0 |
+| 2000 | 1000 | 1826 | 1826 | 1690 | 294.7 | 1530.3 | 7344.2 | 4.8 | 0 |
 
 ## 4. Dwell-time attribution: replay vs current-assignee
 

@@ -47,8 +47,8 @@
     0.5
   ],
   "thresholds": {
-    "componentDropPoints": 25.0,
-    "scoreDropPoints": 15.0
+    "scoreDropPoints": 15.0,
+    "componentDropPoints": 25.0
   },
   "cohorts": [
     {
@@ -319,6 +319,6 @@
     "precision": 0.3165,
     "recall": 0.752
   },
-  "wall_seconds": 102.1,
-  "generated_at_utc": "2026-12-18T17:30:15Z"
+  "wall_seconds": 101.0,
+  "generated_at_utc": "2026-12-18T17:47:00Z"
 }

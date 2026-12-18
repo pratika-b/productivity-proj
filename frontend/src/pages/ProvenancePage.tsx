@@ -3,7 +3,7 @@ import { useSearchParams } from 'react-router-dom';
 import { useQuery, useMutation } from '@tanstack/react-query';
 import { ShieldCheck, ShieldAlert, GitCommitVertical, Search } from 'lucide-react';
 import Card from '../components/ui/Card';
-import { useAuth } from '../hooks/useAuth';
+import { authApi } from '../api/authApi';
 import { provenanceApi } from '../api/provenanceApi';
 import type { ComponentKey, TraceSource, Verification } from '../types/productivity';
 
@@ -23,9 +23,10 @@ const short = (h?: string) => (h ? `${h.slice(0, 12)}…` : '—');
  * the server to recompute the score from the event log and report whether anything was tampered with.
  */
 export default function ProvenancePage() {
-  const { user } = useAuth();
   const [params, setParams] = useSearchParams();
-  const userId = Number(params.get('userId') ?? user?.id ?? 0);
+  // The app shell has no AuthProvider yet (Phase-1 scaffold), so the default employee comes from /auth/me directly.
+  const me = useQuery({ queryKey: ['me'], queryFn: authApi.me, retry: 0, enabled: !params.get('userId') });
+  const userId = Number(params.get('userId') ?? me.data?.id ?? 0);
   const [userInput, setUserInput] = useState(String(userId || ''));
   const [scoreId, setScoreId] = useState<number | null>(null);
   const [openFile, setOpenFile] = useState<number | null>(null);

@@ -60,6 +60,10 @@ public class SecurityConfig {
             // Disable CSRF — stateless REST APIs do not need it
             .csrf(AbstractHttpConfigurer::disable)
 
+            // Run the CORS filter (bean `corsFilter`) inside the security chain so browser preflight requests are
+            // answered before authentication; without this every authenticated call from the SPA is blocked.
+            .cors(org.springframework.security.config.Customizer.withDefaults())
+
             // Stateless sessions — no HttpSession
             .sessionManagement(session ->
                 session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
