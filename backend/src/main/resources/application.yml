@@ -19,6 +19,9 @@ spring:
         format_sql: true
         jdbc:
           time_zone: UTC
+          batch_size: 200
+        order_inserts: true
+        order_updates: true
         default_schema: public
 
   # ── Jackson ──────────────────────────────────────────────
@@ -64,6 +67,21 @@ springdoc:
 # ── Custom application properties ────────────────────────
 app:
   name: Athena
+  productivity:
+    workload-capacity: ${WORKLOAD_CAPACITY:15}      # open items an employee can carry before workload score drops
+    max-forwards-for-quality: 3                     # a disposed file passes the quality check with <= this many forwards
+    default-sla-days: 7                             # due date = received + SLA days when no rule specifies one
+  alerts:
+    score-drop-points: 15.0                         # SCORE_DROP fires when overall falls by >= this many points
+    component-drop-points: 25.0                     # COMPONENT_DROP fires when a component falls by >= this
+    low-score: 50.0                                 # LOW_SCORE fires below this overall score
+    overload-below: 60.0                            # OVERLOAD fires when workload component is below this
+  engagement:
+    min-group-size: 5                               # floor for small-group suppression (surveys may raise, never lower)
+  eoffice:
+    adapter: ${EOFFICE_ADAPTER:mock}
+  bench:
+    enabled: ${BENCH_ENABLED:false}
   version: 1.0.0
   base-url: ${APP_BASE_URL:http://localhost:8080}
   cors:
@@ -99,7 +117,7 @@ spring:
   jpa:
     show-sql: true
     hibernate:
-      ddl-auto: create-drop       # Auto-creates schema on startup in dev
+      ddl-auto: update            # Keeps data across restarts (compose volume); Hibernate adds tables/columns
 
 management:
   endpoint:
