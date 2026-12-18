@@ -232,9 +232,14 @@ public class ScoreService {
 
         // alerts vs previous period
         Map<Long, ProductivityScore> prev = new HashMap<>();
-        for (ProductivityScore p : scores.findEarlier(ids, from)) prev.putIfAbsent(p.getUserId(), p);   // ordered newest first
+        Map<Long, List<ProductivityScore>> hist = new HashMap<>();
+        for (ProductivityScore p : scores.findEarlier(ids, from)) {              // ordered newest first
+            prev.putIfAbsent(p.getUserId(), p);
+            List<ProductivityScore> l = hist.computeIfAbsent(p.getUserId(), k -> new ArrayList<>());
+            if (l.size() < 12) l.add(p);
+        }
         List<Alert> raised = new ArrayList<>();
-        for (ProductivityScore s : out) raised.addAll(alertService.evaluate(s, prev.get(s.getUserId())));
+        for (ProductivityScore s : out) raised.addAll(alertService.evaluate(s, prev.get(s.getUserId()), hist.getOrDefault(s.getUserId(), List.of())));
         alertRepo.saveAll(raised);
         return new int[]{out.size(), raised.size()};
     }
